@@ -1,5 +1,37 @@
 import { z } from "zod";
 
+const rowSpacing = "calc(var(--pico-spacing) * 3)"
+
+const iconType = z
+    .enum(["none", "nut", "washer"]) // TODO move to icon gen
+    .default("none")
+    .describe("The type of the icon")
+    .meta({
+        viewName: "Placement",
+        labelMap: {
+            none: "None",
+            nut: "Nut",
+            washer: "Washer"
+        },
+        rowName: "iconProps",
+        rowWeight: 2,
+    })
+
+const iconPlacement = z
+    .enum(["left", "right"])
+    .default("left")
+    .describe("The location of the icon")
+    .meta({
+        viewName: "Placement",
+        asRadio: true,
+        labelMap: {
+            left: "Left",
+            right: "Right"
+        },
+        rowName: "iconProps",
+        rowWeight: 1,
+    })
+
 const firstLineFontType = z
     .enum(["regular", "bold", "extraBold"])
     .default("bold")
@@ -150,6 +182,8 @@ const secondLineYOffset = z
 
 export const CustomizableTextLabelSchema = z.object({
     type: z.literal("CUSTOMIZABLE_TEXT").default("CUSTOMIZABLE_TEXT"),
+    iconType,
+    iconPlacement,
     firstLine: z.string().default("Label Text").meta({
         viewName: "First Line",
         patterns: [{ pattern: '^.{0,25}$', message: 'Maximum 25 characters' }]
@@ -171,13 +205,18 @@ export const CustomizableTextLabelSchema = z.object({
     secondLineYOffset,
 }).meta({
     rows: {
+        iconProps: {
+            viewName: "Icon Properties",
+            collapsible: true,
+            spacingBefore: rowSpacing
+        },
         firstLineFontProps: {
             viewName: "Extended Properties",
             collapsible: true,
             defaultCollapsed: true,
         },
         secondLine: {
-            spacingBefore: "calc(var(--pico-spacing) * 3)",
+            spacingBefore: rowSpacing,
         },
         secondLineFontProps: {
             viewName: "Extended Properties",

@@ -11,7 +11,7 @@ export const LABEL_SCHEMA_MAP: Record<LabelType, LabelSchemaEntry> = {
         nameTemplate: "screw_label{screwType|prefix:_}{screwMainText|prefix:_}{screwDrive|prefix:_}{screwDriveText|prefix:_}"
     },
     'CUSTOMIZABLE_TEXT': {
-        displayName: 'Customizable Text Label',
+        displayName: 'Customizable Icon & Text Label',
         schema: CustomizableTextLabelSchema,
         nameTemplate: "text_label{firstLine|prefix:__}{secondLine|prefix:__}"
     },

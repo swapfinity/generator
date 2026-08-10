@@ -13,7 +13,7 @@ export const LABEL_SCHEMA_MAP: Record<LabelType, LabelSchemaEntry> = {
     'CUSTOMIZABLE_TEXT': {
         displayName: 'Customizable Icon & Text Label',
         schema: CustomizableTextLabelSchema,
-        nameTemplate: "text_label{firstLine|prefix:__}{secondLine|prefix:__}"
+        nameTemplate: "text_label{firstLine|prefix:__}{secondLine|prefix:__}{iconType|omit:none|prefix:__}"
     },
 };
 

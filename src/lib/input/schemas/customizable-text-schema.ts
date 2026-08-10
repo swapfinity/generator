@@ -1,18 +1,23 @@
 import { z } from "zod";
+import {
+    DEFAULT_ICON_SIZE,
+    ICON_TYPE_LABELS,
+    ICON_TYPES,
+    MAX_ICON_SIZE,
+    MIN_ICON_SIZE,
+    NO_ICON,
+    RECOMMENDED_MIN_ICON_SIZE,
+} from "$lib/generation/icons/icon-registry";
 
 const rowSpacing = "calc(var(--pico-spacing) * 3)"
 
 const iconType = z
-    .enum(["none", "nut", "washer"]) // TODO move to icon gen
-    .default("none")
+    .enum(ICON_TYPES)
+    .default(NO_ICON)
     .describe("The type of the icon")
     .meta({
-        viewName: "Placement",
-        labelMap: {
-            none: "None",
-            nut: "Nut",
-            washer: "Washer"
-        },
+        viewName: "Type",
+        labelMap: ICON_TYPE_LABELS,
         rowName: "iconProps",
         rowWeight: 2,
     })
@@ -30,6 +35,23 @@ const iconPlacement = z
         },
         rowName: "iconProps",
         rowWeight: 1,
+        disabledWhen: { field: "iconType", when: NO_ICON },
+    })
+
+const iconSize = z
+    .number()
+    .default(DEFAULT_ICON_SIZE)
+    .describe("Icon size in mm")
+    .meta({
+        viewName: "Size",
+        rowName: "iconProps",
+        rowWeight: 1,
+        disabledWhen: { field: "iconType", when: NO_ICON },
+        softMin: RECOMMENDED_MIN_ICON_SIZE,
+        softMax: MAX_ICON_SIZE,
+        min: MIN_ICON_SIZE,
+        max: MAX_ICON_SIZE,
+        step: 0.1,
     })
 
 const firstLineFontType = z
@@ -184,6 +206,7 @@ export const CustomizableTextLabelSchema = z.object({
     type: z.literal("CUSTOMIZABLE_TEXT").default("CUSTOMIZABLE_TEXT"),
     iconType,
     iconPlacement,
+    iconSize,
     firstLine: z.string().default("Label Text").meta({
         viewName: "First Line",
         patterns: [{ pattern: '^.{0,25}$', message: 'Maximum 25 characters' }]

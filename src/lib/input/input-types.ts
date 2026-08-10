@@ -13,7 +13,7 @@ export type BaseInputDefinition = {
 
 export type DisabledWhen = {
     field: string,
-    when: boolean
+    when: boolean | string
 }
 
 export type InputPattern = {

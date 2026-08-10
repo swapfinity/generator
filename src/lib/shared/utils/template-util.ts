@@ -1,12 +1,13 @@
 /**
  * Generates a string by interpolating properties based on a template.
  * Format: {key|pipe:argument}
- * Supported pipes: prefix, suffix
- * 
- * Example: "{type} {diameter|prefix:M}{length|prefix:x}" 
+ * Supported pipes: prefix, suffix, omit
+ *
+ * Example: "{type} {diameter|prefix:M}{length|prefix:x}"
  * Given properties: { type: "Screw", diameter: 5, length: 20 } -> "Screw M5x20"
- * 
- * If a value is missing, the entire tag (including pipes) is omitted.
+ *
+ * If a value is missing, the entire tag (including pipes) is omitted. 
+ * The omit pipe removes the tag if it matches the value given to the omit, e.g. {icon|omit:none}.
  * 
  * @param template 
  * @param properties 
@@ -33,6 +34,11 @@ export const parseTemplate = (template: string, properties: Record<string, unkno
                     break;
                 case 'suffix':
                     result = result + argument;
+                    break;
+                case 'omit':
+                    if (result === argument) {
+                        return '';
+                    }
                     break;
             }
         }

@@ -7,6 +7,7 @@ import type { Geom3 } from '@jscad/modeling/src/geometries/types';
 import { getScrewTypeIcon } from '../screws/screw-type-icon-gen';
 import type { LabelDefinition } from '../../input/schemas/general-schemas';
 import type { ScrewLabelDefinition } from '$lib/input/schemas/screw-schema';
+import { clampIconSize, getIcon, getIconMinFeature, isIconId, type IconId } from '../icons/icon-registry';
 import { calculateFontSizeFor } from './font-size-utils';
 import type { LabelPart2D, PartState } from '../types/label-part';
 import { PART_STATE_COLORS } from './part-state-colors';
@@ -32,8 +33,19 @@ const screwTypeIconAndMainTextXOffset = -0.5
 const LABEL_PADDING = 1
 const LABEL_LINE_GAP = LABEL_PADDING;
 
+const USABLE_WIDTH = x_length - LABEL_PADDING * 2;
+const USABLE_HEIGHT = y_length - LABEL_PADDING * 2;
+
 const MIN_CUSTOM_TEXT_TYPE_TEXT_SIZE = 5
 const MAX_CUSTOM_TEXT_TYPE_TEXT_SIZE = 8
+
+const ICON_TEXT_GAP = LABEL_PADDING
+/**
+ * Two extrusion widths on a 0.4mm nozzle. Embossed detail thinner than this still
+ * slices, but a single bead can't hold a shape - corners round off and the icon
+ * turns to mush. This is a legibility bar, not a physical limit.
+ */
+const MIN_PRINTABLE_FEATURE = 0.8
 
 
 export type LabelGeneratorConfig = {
@@ -76,13 +88,25 @@ export class LabelGenerator {
             case "CUSTOMIZABLE_TEXT": {
                 const firstLinePresent = Boolean(labelDefinition.firstLine)
                 const secondLinePresent = Boolean(labelDefinition.secondLine)
+                const icon = isIconId(labelDefinition.iconType) ? labelDefinition.iconType : null
+                const iconPresent = icon !== null
+                const iconSize = clampIconSize(labelDefinition.iconSize)
 
-                const usableWidth = x_length - LABEL_PADDING * 2;
-                const usableHeight = y_length - LABEL_PADDING * 2;
-                const lineHeight = secondLinePresent ? (usableHeight - LABEL_LINE_GAP) / 2 : usableHeight;
+                const lineHeight = secondLinePresent ? (USABLE_HEIGHT - LABEL_LINE_GAP) / 2 : USABLE_HEIGHT;
+
+                // the icon claims a square column on its side, the text keeps what's left
+                const usableWidth = iconPresent ? USABLE_WIDTH - iconSize - ICON_TEXT_GAP : USABLE_WIDTH;
+                const textCenterX = iconPresent
+                    ? directionOf(labelDefinition.iconPlacement) * -(iconSize + ICON_TEXT_GAP) / 2
+                    : 0;
 
                 const result: Geom3[] = [this.getLabelBase3D()]
                 const notifications = new GenerationNotifications();
+
+                // icon
+                if (icon) {
+                    result.push(this.createIcon(icon, labelDefinition.iconPlacement, iconSize, notifications))
+                }
 
                 // first line
                 if (firstLinePresent) {
@@ -95,6 +119,7 @@ export class LabelGenerator {
                             requestedFontSize: labelDefinition.firstLineFontSize,
                             availableWidth: usableWidth,
                             availableHeight: lineHeight,
+                            baseX: textCenterX,
                             baseY: firstLineY,
                             xOffset: labelDefinition.firstLineXOffset,
                             yOffset: labelDefinition.firstLineYOffset,
@@ -117,6 +142,7 @@ export class LabelGenerator {
                             requestedFontSize: labelDefinition.secondLineFontSize,
                             availableWidth: usableWidth,
                             availableHeight: lineHeight,
+                            baseX: textCenterX,
                             baseY: secondLineY,
                             xOffset: labelDefinition.secondLineXOffset,
                             yOffset: labelDefinition.secondLineYOffset,
@@ -148,6 +174,7 @@ export class LabelGenerator {
             requestedFontSize,
             availableWidth,
             availableHeight,
+            baseX,
             baseY,
             xOffset,
             yOffset,
@@ -172,7 +199,7 @@ export class LabelGenerator {
             notifications.add(fieldName, { message: TEXT_OVERSIZED_WARNING, level: 'WARN' });
         }
 
-        const x = autoSize ? 0 : xOffset;
+        const x = baseX + (autoSize ? 0 : xOffset);
         const y = baseY + (autoSize ? 0 : yOffset);
 
         const rawText3D = this.getCachedOrGeneratePart(
@@ -193,6 +220,40 @@ export class LabelGenerator {
             () => transforms.translate(position, rawText3D)
         );
     };
+
+    private createIcon(
+        iconId: IconId,
+        placement: IconPlacement,
+        sizeInMm: number,
+        notifications: GenerationNotifications
+    ): Geom3 {
+        const printable = getIconMinFeature(iconId, sizeInMm) >= MIN_PRINTABLE_FEATURE;
+        const state: PartState = printable ? 'OK' : 'WARN';
+        if (!printable) {
+            notifications.add('iconSize', { message: ICON_TOO_THIN_WARNING, level: 'WARN' });
+        }
+
+        const iconCacheKey = this.createIconCacheKey(iconId, sizeInMm, state);
+        const icon3D = this.getCachedOrGeneratePart(
+            iconCacheKey,
+            () => this.extrudeLabelContent({ geom: getIcon(iconId, sizeInMm), state })
+        );
+
+        const position: [number, number, number] = [
+            directionOf(placement) * (USABLE_WIDTH - sizeInMm) / 2,
+            0,
+            0
+        ];
+
+        return this.getCachedOrGeneratePart(
+            this.createIconWithPositionCacheKey(iconCacheKey, position[0], position[1]),
+            () => transforms.translate(position, icon3D)
+        );
+    }
+
+    private createIconCacheKey(iconId: IconId, sizeInMm: number, state: PartState): string {
+        return `icon:${iconId}|${sizeInMm.toFixed(4)}|${state}`;
+    }
 
     private createScrewTypeIconAndMainText(
         labelDefinition: ScrewLabelDefinition,
@@ -371,8 +432,15 @@ export class LabelGenerator {
 
 const TEXT_OVERSIZED_WARNING = 'Text too long, displaying at minimum if auto font size'
 
+const ICON_TOO_THIN_WARNING = 'Icon has details too thin to print reliably'
+
 
 // custom text helpers
+type IconPlacement = 'left' | 'right';
+
+/** -1 pulls towards the left edge of the label, +1 towards the right - defaults to left */
+const directionOf = (placement: IconPlacement): number => placement === 'right' ? 1 : -1;
+
 type LineConfig = {
     text: string;
     font: opentype.Font;
@@ -380,6 +448,7 @@ type LineConfig = {
     requestedFontSize: number;
     availableWidth: number;
     availableHeight: number;
+    baseX: number;
     baseY: number;
     xOffset: number;
     yOffset: number;

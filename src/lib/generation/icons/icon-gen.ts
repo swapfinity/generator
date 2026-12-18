@@ -12,7 +12,7 @@ const UNIT_RADIUS = 1
 /** distance from the center of a hexagon to the middle of an edge - its thinnest direction */
 const HEX_INRADIUS = UNIT_RADIUS * Math.sqrt(3) / 2
 
-const NUT_HOLE_RADIUS = 0.54
+const NUT_HOLE_RADIUS = 0.44
 const WASHER_HOLE_RADIUS = 0.49
 
 // helpers - generate icon functions

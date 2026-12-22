@@ -1,5 +1,10 @@
+<script lang="ts">
+	import { APP_VERSION } from '$lib/shared/version';
+</script>
+
 <div class="footer-container">
 	<div class="link-container">
+		<span>{APP_VERSION}</span>
 		<a
 			href="https://github.com/swapfinity/generator?tab=GPL-3.0-1-ov-file#readme"
 			target="_blank"
@@ -49,7 +54,8 @@
 
 		gap: 0 var(--pico-spacing);
 
-		a {
+		a,
+		span {
 			white-space: nowrap;
 		}
 	}

@@ -4,12 +4,28 @@ on:
   push:
     branches: 'main'
 
+# deployments run one after another, so each one sees the version tag of the previous one
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
 jobs:
   build_site:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+            # includes all tags
+            fetch-depth: 0
+
+      - name: Get version
+        id: version
+        run: |
+            version=$(bash scripts/get-version.sh)
+            echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Install Node.js
         uses: actions/setup-node@v4
@@ -23,6 +39,7 @@ jobs:
       - name: build
         env:
             BASE_PATH: '/${{ github.event.repository.name }}'
+            VITE_APP_VERSION: ${{ steps.version.outputs.version }}
         run: |
             npm run build
 
@@ -48,3 +65,21 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+
+  tag:
+    needs: [build_site, deploy]
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Push version tag
+        env:
+          VERSION: ${{ needs.build_site.outputs.version }}
+        run: |
+          git tag "$VERSION"
+          git push origin "$VERSION"

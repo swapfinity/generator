@@ -1,10 +1,10 @@
-import type { Geom3 } from "@jscad/modeling/src/geometries/types";
 import type { GenerationNotifications } from "../general/notifications";
+import type { LabelPart3D } from "./label-part";
 
 export type NotificationLevel = 'INFO' | 'WARN' | 'ERROR';
 
 export type GenerationResult = {
-    geometry: Geom3[];
+    parts: LabelPart3D[];
     notifications?: GenerationNotifications;
     timeSpent?: number;
 };

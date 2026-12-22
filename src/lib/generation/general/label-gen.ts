@@ -3,13 +3,12 @@ import * as jscad from '@jscad/modeling';
 const { booleans, colors, extrusions, primitives, transforms } = jscad;
 import { createText, createTextCacheKey, type Fonts } from './font-utils';
 import { getScrewDriveIcon, ICON_CIRCLE_RADIUS } from '../screws/screw-drive-icon-gen';
-import type { Geom3 } from '@jscad/modeling/src/geometries/types';
+import type { Geom2, Geom3 } from '@jscad/modeling/src/geometries/types';
 import { getScrewTypeIcon } from '../screws/screw-type-icon-gen';
 import type { LabelDefinition } from '../../input/schemas/general-schemas';
 import type { ScrewLabelDefinition } from '$lib/input/schemas/screw-schema';
 import { calculateFontSizeFor } from './font-size-utils';
-import type { LabelPart2D, PartState } from '../types/label-part';
-import { PART_STATE_COLORS } from './part-state-colors';
+import type { LabelPart3D, PartState } from '../types/label-part';
 import type { GenerationResult } from '../types/generation-result';
 import { GenerationNotifications } from './notifications';
 import { Cached } from '$lib/shared/utils/cached';
@@ -63,14 +62,14 @@ export class LabelGenerator {
             case "SCREW": {
                 const notifications = new GenerationNotifications();
 
-                const parts3D: Geom3[] = [
-                    this.getLabelBase3D(),
+                const parts: LabelPart3D[] = [
+                    { name: 'base', geometry: this.getLabelBase3D(), state: 'OK' },
                     ...this.createScrewDriveTextAndIcon(labelDefinition, fonts.extraBold),
                     ...this.createScrewTypeIconAndMainText(labelDefinition, fonts.extraBold, notifications),
                 ];
 
                 const timeSpent = performance.now() - startTime;
-                return { geometry: parts3D, notifications, timeSpent };
+                return { parts, notifications, timeSpent };
             }
 
             case "CUSTOMIZABLE_TEXT": {
@@ -81,7 +80,7 @@ export class LabelGenerator {
                 const usableHeight = y_length - LABEL_PADDING * 2;
                 const lineHeight = secondLinePresent ? (usableHeight - LABEL_LINE_GAP) / 2 : usableHeight;
 
-                const result: Geom3[] = [this.getLabelBase3D()]
+                const parts: LabelPart3D[] = [{ name: 'base', geometry: this.getLabelBase3D(), state: 'OK' }]
                 const notifications = new GenerationNotifications();
 
                 // first line
@@ -103,7 +102,7 @@ export class LabelGenerator {
                         notifications
                     )
 
-                    result.push(firstLine2D)
+                    parts.push(firstLine2D)
                 }
 
                 // second line
@@ -125,11 +124,11 @@ export class LabelGenerator {
                         notifications
                     );
 
-                    result.push(secondLine2D);
+                    parts.push(secondLine2D);
                 }
 
                 const timeSpent = performance.now() - startTime;
-                return { geometry: result, notifications: notifications, timeSpent }
+                return { parts, notifications: notifications, timeSpent }
             }
         }
 
@@ -154,7 +153,7 @@ export class LabelGenerator {
             fieldName,
         }: LineConfig,
         notifications: GenerationNotifications
-    ): Geom3 {
+    ): LabelPart3D {
         const autoCalculatedSize = calculateFontSizeFor(
             text,
             font,
@@ -176,35 +175,36 @@ export class LabelGenerator {
         const y = baseY + (autoSize ? 0 : yOffset);
 
         const rawText3D = this.getCachedOrGeneratePart(
-            this.createTextWithStateCacheKey(text, font, resolvedSize, partState),
-            () => this.extrudeLabelContent({ geom: createText(text, font, resolvedSize), state: partState })
+            createTextCacheKey(text, font, resolvedSize),
+            () => this.extrudeLabelContent(createText(text, font, resolvedSize))
         );
 
         const position: [number, number, number] = [x, y, 0];
-        return this.getCachedOrGeneratePart(
-            this.createTextWithStateAndPositionCacheKey(
+        const positionedText3D = this.getCachedOrGeneratePart(
+            this.createTextWithPositionCacheKey(
                 text,
                 font,
                 resolvedSize,
-                partState,
                 position[0],
                 position[1]
             ),
             () => transforms.translate(position, rawText3D)
         );
+
+        return { name: fieldName, geometry: positionedText3D, state: partState };
     };
 
     private createScrewTypeIconAndMainText(
         labelDefinition: ScrewLabelDefinition,
         boldFont: opentype.Font,
         notifications: GenerationNotifications
-    ): Geom3[] {
+    ): LabelPart3D[] {
         const withScrewTypeText = Boolean(labelDefinition.screwMainText)
         const centerForIcon = this.getCenterForScrewTypeIcon(withScrewTypeText)
         const icon3D =
             this.getCachedOrGeneratePart(
                 labelDefinition.screwType,
-                () => this.extrudeLabelContent({ geom: getScrewTypeIcon(labelDefinition.screwType), state: 'OK' })
+                () => this.extrudeLabelContent(getScrewTypeIcon(labelDefinition.screwType))
             )
 
         const positionedIcon3D =
@@ -233,27 +233,29 @@ export class LabelGenerator {
             }
 
             const screwMainText3D = this.getCachedOrGeneratePart(
-                this.createTextWithStateCacheKey(labelDefinition.screwMainText, boldFont, resolvedSize, fontPartState),
-                () => this.extrudeLabelContent({ geom: createText(labelDefinition.screwMainText, boldFont, resolvedSize), state: fontPartState })
+                createTextCacheKey(labelDefinition.screwMainText, boldFont, resolvedSize),
+                () => this.extrudeLabelContent(createText(labelDefinition.screwMainText, boldFont, resolvedSize))
             );
 
             const textPosition: [number, number, number] = [x_length / 2 - x_length / 3 + screwTypeIconAndMainTextXOffset, -(y_length / 2 - y_length / 4), 0];
             const positionedScrewMainText3D = this.getCachedOrGeneratePart(
-                this.createTextWithStateAndPositionCacheKey(
+                this.createTextWithPositionCacheKey(
                     labelDefinition.screwMainText,
                     boldFont,
                     resolvedSize,
-                    fontPartState,
                     textPosition[0],
                     textPosition[1]
                 ),
                 () => transforms.translate(textPosition, screwMainText3D)
             );
 
-            return [positionedIcon3D, positionedScrewMainText3D];
+            return [
+                { name: 'screwTypeIcon', geometry: positionedIcon3D, state: 'OK' },
+                { name: 'screwMainText', geometry: positionedScrewMainText3D, state: fontPartState }
+            ];
         }
         else {
-            return [positionedIcon3D]
+            return [{ name: 'screwTypeIcon', geometry: positionedIcon3D, state: 'OK' }]
         }
     }
 
@@ -268,13 +270,13 @@ export class LabelGenerator {
         }
     }
 
-    private createScrewDriveTextAndIcon(labelDefinition: ScrewLabelDefinition, boldFont: opentype.Font): Geom3[] {
+    private createScrewDriveTextAndIcon(labelDefinition: ScrewLabelDefinition, boldFont: opentype.Font): LabelPart3D[] {
         const withScrewDriveText = Boolean(labelDefinition.screwDriveText)
         const centerForIcon = this.getCenterForScrewDriveIcon(withScrewDriveText)
 
         const icon3D = this.getCachedOrGeneratePart(
             labelDefinition.screwDrive,
-            () => this.extrudeLabelContent({ geom: getScrewDriveIcon(labelDefinition.screwDrive), state: 'OK' })
+            () => this.extrudeLabelContent(getScrewDriveIcon(labelDefinition.screwDrive))
         )
 
         const positionedIcon3D = this.getCachedOrGeneratePart(
@@ -290,23 +292,25 @@ export class LabelGenerator {
             const textPosition: [number, number, number] = [-(x_length / 2 - x_length / 6), -y_length / 2 + screwDriveTextSize / 2.4, 0]
 
             const screwDriveText3D = this.getCachedOrGeneratePart(
-                this.createTextWithStateCacheKey(labelDefinition.screwDriveText, boldFont, screwDriveTextSize, "OK"),
-                () => this.extrudeLabelContent({ geom: createText(labelDefinition.screwDriveText, boldFont, screwDriveTextSize), state: 'OK' })
+                createTextCacheKey(labelDefinition.screwDriveText, boldFont, screwDriveTextSize),
+                () => this.extrudeLabelContent(createText(labelDefinition.screwDriveText, boldFont, screwDriveTextSize))
             )
             const positionedScrewDriveText3D = this.getCachedOrGeneratePart(
-                this.createTextWithStateAndPositionCacheKey(
+                this.createTextWithPositionCacheKey(
                     labelDefinition.screwDriveText,
                     boldFont,
                     screwDriveTextSize,
-                    "OK",
                     textPosition[0],
                     textPosition[1]
                 ),
                 () => transforms.translate(textPosition, screwDriveText3D)
             )
-            return [positionedIcon3D, positionedScrewDriveText3D]
+            return [
+                { name: 'screwDriveIcon', geometry: positionedIcon3D, state: 'OK' },
+                { name: 'screwDriveText', geometry: positionedScrewDriveText3D, state: 'OK' }
+            ]
         } else {
-            return [positionedIcon3D]
+            return [{ name: 'screwDriveIcon', geometry: positionedIcon3D, state: 'OK' }]
         }
     }
 
@@ -335,30 +339,20 @@ export class LabelGenerator {
         return value;
     }
 
-    private extrudeLabelContent(part: LabelPart2D): Geom3 {
+    private extrudeLabelContent(geom: Geom2): Geom3 {
         return transforms.translateZ(label_thickness,
-            colors.colorize(PART_STATE_COLORS[part.state] ?? [0, 0, 0],
-                extrusions.extrudeLinear({ height: LABEL_CONTENT_TICKNESS + (part.state !== 'OK' ? 0.001 : 0) }, part.geom)));
+            colors.colorize([0, 0, 0],
+                extrusions.extrudeLinear({ height: LABEL_CONTENT_TICKNESS }, geom)));
     }
 
-    private createTextWithStateCacheKey(
+    private createTextWithPositionCacheKey(
         text: string,
         font: opentype.Font,
         size: number,
-        state: PartState
-    ): string {
-        return `${createTextCacheKey(text, font, size)}|${state}`;
-    }
-
-    private createTextWithStateAndPositionCacheKey(
-        text: string,
-        font: opentype.Font,
-        size: number,
-        state: PartState,
         x: number,
         y: number
     ): string {
-        return `${this.createTextWithStateCacheKey(text, font, size, state)}|${x.toFixed(4)}|${y.toFixed(4)}`;
+        return `${createTextCacheKey(text, font, size)}|${x.toFixed(4)}|${y.toFixed(4)}`;
     }
 
 

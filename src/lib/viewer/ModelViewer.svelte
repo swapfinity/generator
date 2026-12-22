@@ -1,10 +1,13 @@
 <script lang="ts">
 	import * as jscad from '@jscad/modeling';
-	const { measurements } = jscad;
+	const { colors, measurements, transforms } = jscad;
 
 	import { onDestroy, onMount } from 'svelte';
 	import { Focus } from 'lucide-svelte';
+	import type { Geom3 } from '@jscad/modeling/src/geometries/types';
 	import type { GenerationResult } from '$lib/generation/types/generation-result';
+	import type { LabelPart3D, PartState } from '$lib/generation/types/label-part';
+	import { PART_STATE_COLORS } from '$lib/generation/general/part-state-colors';
 	import { hover } from '$lib/shared/has-hover.svelte';
 
 	// consts
@@ -12,6 +15,8 @@
 	const DEFAULT_CAMERA_POSITION = [5, -20, 30];
 	const CAMERA_STATE_OVERRIDE = { position: DEFAULT_CAMERA_POSITION };
 	const CAMERA_Y_OFFSET = 0.01; // prevents camera flipping in top-down view
+	// different offsets per state prevent flickering where parts overlap
+	const STATE_Z_OFFSETS: Record<PartState, number> = { OK: 0, WARN: 0.001, ERROR: 0.002 };
 	const GRID_ENTITY = {
 		visuals: {
 			drawCmd: 'drawGrid',
@@ -47,7 +52,17 @@
 
 	let isRendererReady = $state(false);
 
-	const geometryToRender = $derived(generationResult?.geometry ?? null);
+	/**
+	 * Returns a highlighted copy of the geometry if the part is not OK, otherwise the geometry itself.
+	 */
+	const toPreview = ({ geometry, state }: LabelPart3D): Geom3 => {
+		const color = PART_STATE_COLORS[state];
+		return color
+			? colors.colorize(color, transforms.translateZ(STATE_Z_OFFSETS[state], geometry))
+			: geometry;
+	};
+
+	const geometryToRender = $derived(generationResult?.parts.map(toPreview) ?? null);
 
 	/**
 	 * Refresh the entities in the viewer on change.
@@ -212,26 +227,8 @@
 			return;
 		}
 
-		const geoms = Array.isArray(geometryToRender) ? geometryToRender : [geometryToRender];
-		const boundingBoxes = measurements.measureBoundingBox(...geoms);
-		const boundingBoxesAsArray = Array.isArray(boundingBoxes) ? boundingBoxes : [boundingBoxes];
-
-		// find the mins & maxs positions of all bounding boxes
-		let minX = Infinity,
-			minY = Infinity,
-			minZ = Infinity;
-		let maxX = -Infinity,
-			maxY = -Infinity,
-			maxZ = -Infinity;
-
-		for (const [[x0, y0, z0], [x1, y1, z1]] of boundingBoxesAsArray) {
-			if (x0 < minX) minX = x0;
-			if (y0 < minY) minY = y0;
-			if (z0 < minZ) minZ = z0;
-			if (x1 > maxX) maxX = x1;
-			if (y1 > maxY) maxY = y1;
-			if (z1 > maxZ) maxZ = z1;
-		}
+		const [[minX, minY, minZ], [maxX, maxY, maxZ]] =
+			measurements.measureAggregateBoundingBox(geometryToRender);
 
 		// get dimensions & center of the overall bounding box
 		const width = maxX - minX;

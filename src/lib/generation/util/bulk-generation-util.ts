@@ -6,7 +6,7 @@ import type { Geom3 } from '@jscad/modeling/src/geometries/types';
 export const generateStlEntries = (entries: LabelEntry[], fonts: Fonts): StlEntry[] =>
     entries.flatMap(({ label, filename }) => {
         const result = globalGenerator.generate(label, fonts);
-        return result?.geometry ? [{ filename, geometry: result.geometry }] : [];
+        return result?.parts ? [{ filename, geometry: result.parts.map(({ geometry }) => geometry) }] : [];
     });
 
 export type StlEntry = {

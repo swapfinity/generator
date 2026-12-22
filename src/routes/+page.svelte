@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import Model3mfExporter from '$lib/exporter/components/Model3mfExporter.svelte';
 	import ModelStlExporter from '$lib/exporter/components/ModelStlExporter.svelte';
 	import { globalGenerator } from '$lib/generation/util/global-generator-util';
 	import AddToPackageButton from '$lib/input/package/components/AddToPackageButton.svelte';
@@ -52,9 +53,8 @@
 			<SchemaBasedUserInput value={userInput} onChange={handleFormChange} {generationResult} />
 		</div>
 		<div class="action-container">
-			<div class="download-button-container">
-				<ModelStlExporter {generationResult} fileName="label" />
-			</div>
+			<ModelStlExporter {generationResult} fileName="label" />
+			<Model3mfExporter {generationResult} fileName="label" />
 			<div class="add-to-package-button-container">
 				<AddToPackageButton labelDefinition={userInput} />
 			</div>
@@ -111,15 +111,12 @@
 	}
 
 	.action-container {
-		display: flex;
-		align-items: center;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
 		gap: var(--pico-spacing);
-	}
-	.download-button-container {
-		flex: 3 0 auto;
 	}
 
 	.add-to-package-button-container {
-		flex: 1 0 auto;
+		grid-column: 1 / -1;
 	}
 </style>

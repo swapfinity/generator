@@ -13,17 +13,19 @@
 	const fullFileName = $derived(`${fileName}.stl`);
 
 	const handleButtonClick = () => {
-		if (!generationResult?.geometry) {
+		if (!generationResult?.parts) {
 			return;
 		}
 
-		const serializedGeometry = serializeToStlBinary(generationResult.geometry);
+		const serializedGeometry = serializeToStlBinary(
+			generationResult.parts.map(({ geometry }) => geometry)
+		);
 		downloadBinaryAsFile(serializedGeometry, fullFileName, STL_MIME_TYPE);
 	};
 </script>
 
-<button onclick={handleButtonClick} disabled={!generationResult?.geometry} class="download-button">
-	{#if generationResult?.geometry}
+<button onclick={handleButtonClick} disabled={!generationResult?.parts} class="download-button">
+	{#if generationResult?.parts}
 		<Download /> Download as STL
 	{:else}
 		<span aria-busy="true"></span>

@@ -25,7 +25,7 @@
 	data-tooltip={copied ? 'Copied!' : hover.present ? 'Copy shareable link' : undefined}
 	bind:this={button}
 >
-	<span class:copied>
+	<span class={{ copied }}>
 		{#if copied}
 			<Check />
 		{:else}

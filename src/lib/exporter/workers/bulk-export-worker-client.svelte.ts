@@ -1,33 +1,29 @@
-import BulkExportWorker from './bulk-export-worker?worker';
+import type { ExportFormat } from '$lib/exporter/util/export-formats';
 import type { LabelEntry } from '$lib/input/package/package.svelte';
+import BulkExportWorker from './bulk-export-worker?worker';
+import type { BulkExportRequest, BulkExportResponse } from './bulk-export-worker';
 
-const worker = new BulkExportWorker();
+/**
+ * Exports all entries into a single zip file. Every call uses its own worker, which is terminated
+ * once it is done.
+ */
+export const runBulkExport = (entries: LabelEntry[], format: ExportFormat): Promise<Uint8Array> =>
+    new Promise((resolve, reject) => {
+        const worker = new BulkExportWorker();
 
-let pendingResolve: ((files: Record<string, Uint8Array>) => void) | null = null;
-let pendingReject: ((err: Error) => void) | null = null;
+        worker.onmessage = ({ data }: MessageEvent<BulkExportResponse>) => {
+            worker.terminate();
+            if ('error' in data) {
+                reject(new Error(data.error));
+            } else {
+                resolve(data.zip);
+            }
+        };
 
-worker.onmessage = (e: MessageEvent<{ files: Record<string, Uint8Array> } | { error: string }>) => {
-    if ('error' in e.data) {
-        pendingReject?.(new Error(e.data.error));
-    } else {
-        pendingResolve?.(e.data.files);
-    }
+        worker.onerror = (err) => {
+            worker.terminate();
+            reject(new Error(err.message));
+        };
 
-    pendingResolve = null;
-    pendingReject = null;
-};
-
-worker.onerror = (err) => {
-    pendingReject?.(new Error(err.message));
-
-    pendingResolve = null;
-    pendingReject = null;
-};
-
-export const runBulkExport = (entries: LabelEntry[]): Promise<Record<string, Uint8Array>> => {
-    return new Promise((resolve, reject) => {
-        pendingResolve = resolve;
-        pendingReject = reject;
-        worker.postMessage($state.snapshot(entries));
+        worker.postMessage({ entries: $state.snapshot(entries), format } satisfies BulkExportRequest);
     });
-};

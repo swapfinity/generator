@@ -40,8 +40,7 @@
 <button
 	onclick={handleClick}
 	onblur={handleBlur}
-	class="red-button"
-	class:armed
+	class={['red-button', { armed }]}
 	{disabled}
 	style:min-width={'10.5rem'}
 >

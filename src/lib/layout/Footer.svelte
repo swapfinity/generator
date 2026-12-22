@@ -17,23 +17,31 @@
 		<a
 			href="https://www.printables.com/@Kanelloupou/collections/2218776"
 			target="_blank"
-			rel="noopener noreferrer">Printables</a
+			rel="noopener noreferrer"
 		>
+			Printables
+		</a>
 		<a
 			href="https://makerworld.com/de/collections/23800541-swapfinity"
 			target="_blank"
-			rel="noopener noreferrer">Makerworld</a
+			rel="noopener noreferrer"
 		>
+			Makerworld
+		</a>
 		<a
 			href="https://github.com/swapfinity/generator/discussions"
 			target="_blank"
-			rel="noopener noreferrer">Discussions</a
+			rel="noopener noreferrer"
 		>
+			Discussions
+		</a>
 		<a
 			href="https://github.com/swapfinity/generator/issues/new"
 			target="_blank"
-			rel="noopener noreferrer">Report Issues</a
+			rel="noopener noreferrer"
 		>
+			Report Issues
+		</a>
 	</div>
 </div>
 

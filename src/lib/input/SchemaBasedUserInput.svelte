@@ -222,7 +222,7 @@
 		</div>
 	</div>
 	{#each Object.entries(rowGroupedInputs) as [rowKey, inputs]}
-		{@const rowDef = rowDefinitions[rowKey]}
+		{const rowDef = $derived(rowDefinitions[rowKey])}
 		{#if rowDef?.spacingBefore}
 			<div style="margin-top: {rowDef.spacingBefore}">
 				{@render rowContent(rowDef, inputs)}

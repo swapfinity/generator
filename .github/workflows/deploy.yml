@@ -16,7 +16,7 @@ jobs:
       version: ${{ steps.version.outputs.version }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
             # includes all tags
             fetch-depth: 0
@@ -28,13 +28,13 @@ jobs:
             echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Install Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-            node-version: 22
+            node-version: ^26.13.0
             cache: npm
 
       - name: Install dependencies
-        run: npm i
+        run: npm ci
 
       - name: build
         env:
@@ -44,7 +44,7 @@ jobs:
             npm run build
 
       - name: Upload Artifacts
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
             # this should match the `pages` option in your adapter-static options
             path: 'build/'
@@ -64,7 +64,7 @@ jobs:
     steps:
       - name: Deploy
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
   tag:
     needs: [build_site, deploy]
@@ -75,7 +75,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Push version tag
         env:

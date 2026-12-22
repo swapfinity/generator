@@ -3,11 +3,6 @@ import * as stlSerializer from '@jscad/stl-serializer';
 const { serialize, mimeType: STL_MIME_TYPE } = stlSerializer
 
 import type { Geom3 } from '@jscad/modeling/src/geometries/geom3';
-import type { LabelEntry } from '$lib/input/package/package.svelte';
-import { globalGenerator } from '$lib/generation/util/global-generator-util';
-import type { Fonts } from '$lib/generation/general/font-utils';
-import type { StlEntry } from '$lib/generation/util/bulk-generation-util';
-
 
 export { STL_MIME_TYPE };
 
@@ -32,8 +27,3 @@ export const serializeToStlBinary = (geometries: Geom3[]): Uint8Array => {
     }
     return result;
 };
-
-export const serializeAllToStlBinaries = (entries: StlEntry[]): Record<string, Uint8Array> =>
-    Object.fromEntries(
-        entries.map(({ filename, geometry }) => [`${filename}.stl`, serializeToStlBinary(geometry)])
-    );

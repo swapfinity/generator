@@ -121,6 +121,15 @@ export interface Fonts {
     extraBold: opentype.Font
 }
 
+export const loadAllFonts = async (): Promise<Fonts> => {
+    const [regular, bold, extraBold] = await Promise.all([
+        loadOverpassRegularFont(),
+        loadOverpassBoldFont(),
+        loadOverpassExtraBoldFont()
+    ]);
+    return { regular, bold, extraBold };
+}
+
 const getFontId = (font: opentype.Font): string | null =>
     font.names?.postScriptName?.en ??
     font.names?.fullName?.en ??

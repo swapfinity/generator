@@ -1,32 +1,25 @@
-import { generateStlEntries } from '$lib/generation/util/bulk-generation-util';
-import { serializeAllToStlBinaries } from '$lib/exporter/util/stl-export-util';
+import { zipSync } from 'fflate';
+import { EXPORT_FORMATS, type ExportFormat } from '$lib/exporter/util/export-formats';
+import { loadAllFonts } from '$lib/generation/general/font-utils';
+import { globalGenerator } from '$lib/generation/util/global-generator-util';
 import type { LabelEntry } from '$lib/input/package/package.svelte';
-import { type Fonts, loadOverpassRegularFont, loadOverpassBoldFont, loadOverpassExtraBoldFont } from '$lib/generation/general/font-utils';
 
-self.onmessage = async (e: MessageEvent<LabelEntry[]>) => {
+export type BulkExportRequest = { entries: LabelEntry[]; format: ExportFormat };
+export type BulkExportResponse = { zip: Uint8Array } | { error: string };
+
+self.onmessage = async ({ data: { entries, format } }: MessageEvent<BulkExportRequest>) => {
     try {
-        const fonts = await loadFontsOnce();
-        const stlEntries = generateStlEntries(e.data, fonts);
-        const files = serializeAllToStlBinaries(stlEntries);
+        const fonts = await loadAllFonts();
+        const files: Record<string, Uint8Array> = {};
 
-        const buffers = Object.values(files).map(u8 => u8.buffer);
-        self.postMessage({ files }, { transfer: buffers as ArrayBuffer[] });
+        for (const { label, filename } of entries) {
+            const { parts } = globalGenerator.generate(label, fonts);
+            files[`${filename}.${format}`] = EXPORT_FORMATS[format].serialize(parts, filename);
+        }
+
+        const zip = zipSync(files);
+        self.postMessage({ zip } satisfies BulkExportResponse, { transfer: [zip.buffer as ArrayBuffer] });
     } catch (err) {
-        self.postMessage({ error: String(err) });
+        self.postMessage({ error: String(err) } satisfies BulkExportResponse);
     }
-};
-
-let fonts: Fonts | null = null;
-
-export const loadFontsOnce = async (): Promise<Fonts> => {
-    if (fonts) {
-        return fonts;
-    }
-    const [regular, bold, extraBold] = await Promise.all([
-        loadOverpassRegularFont(),
-        loadOverpassBoldFont(),
-        loadOverpassExtraBoldFont()
-    ]);
-    fonts = { regular, bold, extraBold };
-    return fonts;
 };

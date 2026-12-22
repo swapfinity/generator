@@ -2,7 +2,7 @@
 	import { Package, PackageOpen, Trash, X } from 'lucide-svelte';
 	import { packageStore } from '../package.svelte';
 	import { fly } from 'svelte/transition';
-	import PackageStlExporter from '$lib/exporter/components/PackageStlExporter.svelte';
+	import PackageExporter from '$lib/exporter/components/PackageExporter.svelte';
 	import ClearPackageButton from './ClearPackageButton.svelte';
 	import OpenInEditorButton from '$lib/shared/components/OpenInEditorButton.svelte';
 
@@ -61,7 +61,7 @@
 			</div>
 		</div>
 		<div class="drawer-footer">
-			<div style:flex="1"><PackageStlExporter /></div>
+			<div class="package-exporter"><PackageExporter /></div>
 			<ClearPackageButton />
 		</div>
 	</div>
@@ -131,7 +131,14 @@
 		margin-top: calc(var(--pico-spacing) * 2);
 		display: flex;
 		gap: var(--pico-spacing);
-		flex-wrap: wrap;
+
+		@media (max-width: 768px) {
+			flex-direction: column;
+		}
+	}
+
+	.package-exporter {
+		flex: 1;
 	}
 
 	.package-table {

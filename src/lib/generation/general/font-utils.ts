@@ -9,12 +9,27 @@ import overpassExtraBoldFontUrl from '#lib/assets/Overpass-ExtraBold.ttf?url';
 import * as jscad from '@jscad/modeling';
 const { transforms, geometries } = jscad;
 
-const CURVE_STEPS = 32;
+// number of line segments per curve if they are not calculated per curve
+const FIXED_CURVE_SEGMENTS = 32;
+// maximum distance in mm between a curve and its line segments
+const CURVE_TOLERANCE = 0.005;
 
-export function createText(text: string, font: opentype.Font, size = 10) {
+/**
+ * Creates the centered 2D geometry of the given text.
+ * @param text
+ * @param font
+ * @param size font height in mm
+ * @param adaptiveCurves whether the number of line segments is calculated per curve or fixed
+ */
+export function createText(
+	text: string,
+	font: opentype.Font,
+	size: number,
+	adaptiveCurves: boolean
+) {
 	const path = createPath(text, font, size);
 
-	const contours = flattenPath(path);
+	const contours = flattenPath(path, adaptiveCurves);
 	const text2D: Geom2 = polygonFromPoints(contours);
 	// convert the coordinates from ttf y to openjscad y
 	const text2DYMirrored = transforms.mirrorY(text2D);
@@ -28,7 +43,15 @@ export const createPath = (text: string, font: opentype.Font, size = 10) => {
 	return font.getPath(text, 0, 0, size, { kerning: true });
 };
 
-function flattenPath(path: opentype.Path, steps = CURVE_STEPS): [number, number][][] {
+/**
+ * Returns the number of line segments needed to stay within the tolerance.
+ * Splitting a curve into n segments makes its deviation n^2 times smaller.
+ * @param deviation maximum distance in mm between the curve and a single straight line
+ */
+const getSegmentCount = (deviation: number): number =>
+	Math.max(1, Math.ceil(Math.sqrt(deviation / CURVE_TOLERANCE)));
+
+function flattenPath(path: opentype.Path, adaptiveCurves: boolean): [number, number][][] {
 	const polygons: [number, number][][] = [];
 
 	let contourPoints: [number, number][] = [];
@@ -48,21 +71,42 @@ function flattenPath(path: opentype.Path, steps = CURVE_STEPS): [number, number]
 				contourPoints.push(cursor);
 				break;
 
-			case 'Q':
+			case 'Q': {
 				if (!cursor) break;
 				const q0 = cursor;
-				for (let t = 0; t <= 1; t += 1 / steps) {
+				// Wang's formula
+				// 0.25 * |p0 - 2 * p1 + p2|: how far the curve is from a straight line
+				const qSegments = adaptiveCurves
+					? getSegmentCount(
+							0.25 * Math.hypot(q0[0] - 2 * cmd.x1 + cmd.x, q0[1] - 2 * cmd.y1 + cmd.y)
+						)
+					: FIXED_CURVE_SEGMENTS;
+				for (let i = 1; i <= qSegments; i++) {
+					const t = i / qSegments;
 					const x = (1 - t) * (1 - t) * q0[0] + 2 * (1 - t) * t * cmd.x1 + t * t * cmd.x;
 					const y = (1 - t) * (1 - t) * q0[1] + 2 * (1 - t) * t * cmd.y1 + t * t * cmd.y;
 					cursor = [x, y];
 					contourPoints.push([x, y]);
 				}
 				break;
+			}
 
-			case 'C':
+			case 'C': {
 				if (!cursor) break;
 				const c0 = cursor;
-				for (let t = 0; t <= 1; t += 1 / steps) {
+				// Wang's formula
+				// 0.75 * max(|p0 - 2 * p1 + p2|, |p1 - 2 * p2 + p3|): how far the curve is at most from a straight line
+				const cSegments = adaptiveCurves
+					? getSegmentCount(
+							0.75 *
+								Math.max(
+									Math.hypot(c0[0] - 2 * cmd.x1 + cmd.x2, c0[1] - 2 * cmd.y1 + cmd.y2),
+									Math.hypot(cmd.x1 - 2 * cmd.x2 + cmd.x, cmd.y1 - 2 * cmd.y2 + cmd.y)
+								)
+						)
+					: FIXED_CURVE_SEGMENTS;
+				for (let i = 1; i <= cSegments; i++) {
+					const t = i / cSegments;
 					const x =
 						(1 - t) ** 3 * c0[0] +
 						3 * (1 - t) ** 2 * t * cmd.x1 +
@@ -77,6 +121,7 @@ function flattenPath(path: opentype.Path, steps = CURVE_STEPS): [number, number]
 					contourPoints.push([x, y]);
 				}
 				break;
+			}
 
 			// finish path
 			case 'Z':

@@ -38,11 +38,13 @@ const MAX_CUSTOM_TEXT_TYPE_TEXT_SIZE = 8
 export type LabelGeneratorConfig = {
     enable3DPartsCache: boolean;
     enableLazyLabelBase3D: boolean;
+    enableAdaptiveCurves: boolean;
 }
 
 const DEFAULT_LABEL_GEN_CONFIG: LabelGeneratorConfig = {
     enable3DPartsCache: true,
     enableLazyLabelBase3D: true,
+    enableAdaptiveCurves: true,
 }
 
 export class LabelGenerator {
@@ -176,7 +178,7 @@ export class LabelGenerator {
 
         const rawText3D = this.getCachedOrGeneratePart(
             createTextCacheKey(text, font, resolvedSize),
-            () => this.extrudeLabelContent(createText(text, font, resolvedSize))
+            () => this.extrudeLabelContent(createText(text, font, resolvedSize, this.config.enableAdaptiveCurves))
         );
 
         const position: [number, number, number] = [x, y, 0];
@@ -234,7 +236,7 @@ export class LabelGenerator {
 
             const screwMainText3D = this.getCachedOrGeneratePart(
                 createTextCacheKey(labelDefinition.screwMainText, boldFont, resolvedSize),
-                () => this.extrudeLabelContent(createText(labelDefinition.screwMainText, boldFont, resolvedSize))
+                () => this.extrudeLabelContent(createText(labelDefinition.screwMainText, boldFont, resolvedSize, this.config.enableAdaptiveCurves))
             );
 
             const textPosition: [number, number, number] = [x_length / 2 - x_length / 3 + screwTypeIconAndMainTextXOffset, -(y_length / 2 - y_length / 4), 0];
@@ -293,7 +295,7 @@ export class LabelGenerator {
 
             const screwDriveText3D = this.getCachedOrGeneratePart(
                 createTextCacheKey(labelDefinition.screwDriveText, boldFont, screwDriveTextSize),
-                () => this.extrudeLabelContent(createText(labelDefinition.screwDriveText, boldFont, screwDriveTextSize))
+                () => this.extrudeLabelContent(createText(labelDefinition.screwDriveText, boldFont, screwDriveTextSize, this.config.enableAdaptiveCurves))
             )
             const positionedScrewDriveText3D = this.getCachedOrGeneratePart(
                 this.createTextWithPositionCacheKey(

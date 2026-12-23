@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import Model3mfExporter from '#lib/exporter/components/Model3mfExporter.svelte';
-	import ModelStlExporter from '#lib/exporter/components/ModelStlExporter.svelte';
+	import ModelExporter from '#lib/exporter/components/ModelExporter.svelte';
+	import OpenInSlicerButton from '#lib/exporter/components/OpenInSlicerButton.svelte';
 	import { globalGenerator } from '#lib/generation/util/global-generator-util.ts';
 	import AddToPackageButton from '#lib/input/package/components/AddToPackageButton.svelte';
 	import SchemaBasedUserInput from '#lib/input/SchemaBasedUserInput.svelte';
@@ -52,8 +52,8 @@
 			<SchemaBasedUserInput value={userInput} onChange={handleFormChange} {generationResult} />
 		</div>
 		<div class="action-container">
-			<ModelStlExporter {generationResult} fileName="label" />
-			<Model3mfExporter {generationResult} fileName="label" />
+			<ModelExporter {generationResult} fileName="label" />
+			<OpenInSlicerButton {generationResult} fileName="label" />
 			<div class="add-to-package-button-container">
 				<AddToPackageButton labelDefinition={userInput} />
 			</div>
@@ -113,6 +113,10 @@
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: var(--pico-spacing);
+
+		@media (max-width: 576px) {
+			grid-template-columns: 1fr;
+		}
 	}
 
 	.add-to-package-button-container {

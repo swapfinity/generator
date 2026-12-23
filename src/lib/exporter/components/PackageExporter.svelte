@@ -2,17 +2,31 @@
 	import { Download } from 'lucide-svelte';
 
 	import { downloadBinaryAsFile, ZIP_MIME_TYPE } from '../util/download-util';
-	import { DEFAULT_EXPORT_FORMAT, EXPORT_FORMATS, isExportFormat } from '../util/export-formats';
+	import {
+		DEFAULT_EXPORT_FORMAT,
+		EXPORT_FORMATS,
+		isExportFormat,
+		type ExportFormat
+	} from '../util/export-formats';
 	import { packageStore } from '#lib/input/package/package.svelte.ts';
 	import { runBulkExport } from '../workers/bulk-export-worker-client.svelte';
+	import SplitButton from './SplitButton.svelte';
 
-	const FORMAT_KEY = 'swapfinity-label-generator:package-export-format';
+	const LOCAL_STORAGE_FORMAT_KEY = 'swapfinity-label-generator:package-export-format';
 
-	const storedFormat = localStorage.getItem(FORMAT_KEY);
+	const options = (Object.keys(EXPORT_FORMATS) as ExportFormat[]).map((value) => ({
+		value,
+		label: `Download all as ZIP (${EXPORT_FORMATS[value].displayName})`
+	}));
+
+	const storedFormat = localStorage.getItem(LOCAL_STORAGE_FORMAT_KEY);
 	let format = $state(isExportFormat(storedFormat) ? storedFormat : DEFAULT_EXPORT_FORMAT);
 	let loading = $state(false);
 
-	const saveFormat = () => localStorage.setItem(FORMAT_KEY, format);
+	const selectFormat = (value: ExportFormat) => {
+		format = value;
+		localStorage.setItem(LOCAL_STORAGE_FORMAT_KEY, value);
+	};
 
 	const handleButtonClick = async () => {
 		if (loading) {
@@ -29,34 +43,16 @@
 	};
 </script>
 
-<div role="group">
-	<button onclick={handleButtonClick} disabled={loading || packageStore.isEmpty}>
-		{#if loading}
-			<span aria-busy="true">Loading…</span>
-		{:else}
-			<Download /> Download all as ZIP
-		{/if}
-	</button>
-	<select
-		bind:value={format}
-		onchange={saveFormat}
-		disabled={loading || packageStore.isEmpty}
-		aria-label="File format"
-	>
-		{#each Object.entries(EXPORT_FORMATS) as [key, { displayName }] (key)}
-			<option value={key}>{displayName}</option>
-		{/each}
-	</select>
-</div>
+{#snippet icon()}<Download />{/snippet}
+{#snippet exporting()}<span aria-busy="true">Loading…</span>{/snippet}
 
-<style lang="scss">
-	[role='group'] {
-		margin-bottom: 0;
-	}
-
-	select {
-		flex: 0 0 auto;
-		width: auto;
-		border-color: var(--pico-primary-background);
-	}
-</style>
+<SplitButton
+	{options}
+	selected={format}
+	onSelect={selectFormat}
+	onClick={handleButtonClick}
+	menuLabel="Choose file format"
+	disabled={loading || packageStore.isEmpty}
+	{icon}
+	contentOverride={loading ? exporting : undefined}
+/>

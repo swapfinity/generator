@@ -17,7 +17,8 @@ self.onmessage = async ({ data: { entries, format } }: MessageEvent<BulkExportRe
             files[`${filename}.${format}`] = EXPORT_FORMATS[format].serialize(parts, filename);
         }
 
-        const zip = zipSync(files);
+        // 3mf files are already compressed
+        const zip = zipSync(files, { level: format === '3mf' ? 0 : 6 });
         self.postMessage({ zip } satisfies BulkExportResponse, { transfer: [zip.buffer as ArrayBuffer] });
     } catch (err) {
         self.postMessage({ error: String(err) } satisfies BulkExportResponse);

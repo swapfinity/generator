@@ -4,6 +4,7 @@ import { readFile } from 'fs/promises';
 import { resolve } from 'path';
 import opentype from 'opentype.js';
 import { LabelGenerator } from './label-gen';
+import { serializeTo3mf } from '#lib/exporter/util/3mf-export-util.ts';
 import type { Fonts } from './font-utils';
 import type { LabelDefinition } from '#lib/input/schemas/general-schemas.ts';
 
@@ -11,6 +12,8 @@ let fonts: Fonts;
 
 // test data & config
 const SCREW_ITERATIONS = 100;
+const EXPORT_ITERATIONS = 5;
+const EXPORT_WARMUP_ITERATIONS = 1;
 const SCREW_LABELS: LabelDefinition[] = [
     { type: 'SCREW', screwDrive: 'PH', screwType: 'FLAT_HEAD', screwMainText: 'M3x10', screwDriveText: 'PH2' },
     { type: 'SCREW', screwDrive: 'TORX', screwType: 'ROUND_HEAD', screwMainText: 'M5x20', screwDriveText: 'T25' },
@@ -52,15 +55,17 @@ beforeAll(async () => {
 });
 
 test('SCREW label generation', async ({ bench }) => {
-    const genNoOpts = new LabelGenerator({ enable3DPartsCache: false, enableLazyLabelBase3D: false });
-    const genPartsCache = new LabelGenerator({ enable3DPartsCache: true, enableLazyLabelBase3D: false });
-    const genLazyBaseOnly = new LabelGenerator({ enable3DPartsCache: false, enableLazyLabelBase3D: true });
+    const genNoOpts = new LabelGenerator({ enable3DPartsCache: false, enableLazyLabelBase3D: false, enableAdaptiveCurves: false });
+    const genPartsCache = new LabelGenerator({ enable3DPartsCache: true, enableLazyLabelBase3D: false, enableAdaptiveCurves: false });
+    const genLazyBaseOnly = new LabelGenerator({ enable3DPartsCache: false, enableLazyLabelBase3D: true, enableAdaptiveCurves: false });
+    const genAdaptiveCurvesOnly = new LabelGenerator({ enable3DPartsCache: false, enableLazyLabelBase3D: false, enableAdaptiveCurves: true });
     const genAllOpts = new LabelGenerator();
 
     const results = await bench.compare(
         bench('no optimizations', () => { genNoOpts.generate(randomScrewLabel(), fonts) }),
         bench('parts cache only', () => { genPartsCache.generate(randomScrewLabel(), fonts) }),
         bench('cached base only', () => { genLazyBaseOnly.generate(randomScrewLabel(), fonts) }),
+        bench('adaptive curves only', () => { genAdaptiveCurvesOnly.generate(randomScrewLabel(), fonts) }),
         bench('all optimizations', () => { genAllOpts.generate(randomScrewLabel(), fonts) }),
         { iterations: SCREW_ITERATIONS }
     );
@@ -68,8 +73,8 @@ test('SCREW label generation', async ({ bench }) => {
 });
 
 test('SCREW similar labels (cache stress)', async ({ bench }) => {
-    const genNoCache = new LabelGenerator({ enable3DPartsCache: false, enableLazyLabelBase3D: false });
-    const genPartsCache = new LabelGenerator({ enable3DPartsCache: true, enableLazyLabelBase3D: false });
+    const genNoCache = new LabelGenerator({ enable3DPartsCache: false, enableLazyLabelBase3D: false, enableAdaptiveCurves: false });
+    const genPartsCache = new LabelGenerator({ enable3DPartsCache: true, enableLazyLabelBase3D: false, enableAdaptiveCurves: false });
 
     const results = await bench.compare(
         bench('no cache', () => { genNoCache.generate(randomSimilarScrewLabel(), fonts) }),
@@ -80,20 +85,38 @@ test('SCREW similar labels (cache stress)', async ({ bench }) => {
 });
 
 test('CUSTOMIZABLE_TEXT label generation', async ({ bench }) => {
-    const genNoOpts = new LabelGenerator({ enable3DPartsCache: false, enableLazyLabelBase3D: false });
-    const genPartsCacheOnly = new LabelGenerator({ enable3DPartsCache: true, enableLazyLabelBase3D: false });
-    const genLazyBaseOnly = new LabelGenerator({ enable3DPartsCache: false, enableLazyLabelBase3D: true });
+    const genNoOpts = new LabelGenerator({ enable3DPartsCache: false, enableLazyLabelBase3D: false, enableAdaptiveCurves: false });
+    const genPartsCacheOnly = new LabelGenerator({ enable3DPartsCache: true, enableLazyLabelBase3D: false, enableAdaptiveCurves: false });
+    const genLazyBaseOnly = new LabelGenerator({ enable3DPartsCache: false, enableLazyLabelBase3D: true, enableAdaptiveCurves: false });
+    const genAdaptiveCurvesOnly = new LabelGenerator({ enable3DPartsCache: false, enableLazyLabelBase3D: false, enableAdaptiveCurves: true });
     const genAllOpts = new LabelGenerator();
 
     const results = await bench.compare(
         bench('no optimizations', () => { genNoOpts.generate(randomTextLabel(), fonts) }),
         bench('parts cache only', () => { genPartsCacheOnly.generate(randomTextLabel(), fonts) }),
         bench('cached base only', () => { genLazyBaseOnly.generate(randomTextLabel(), fonts) }),
+        bench('adaptive curves only', () => { genAdaptiveCurvesOnly.generate(randomTextLabel(), fonts) }),
         bench('all optimizations', () => { genAllOpts.generate(randomTextLabel(), fonts) }),
         { iterations: CUSTOMIZABLE_TEXT_ITERATIONS }
     );
     expect(results.get('all optimizations')).toBeFasterThan(results.get('no optimizations'));
 });
+
+test('SCREW label generation & 3MF export', async ({ bench }) => {
+    const genFixedCurves = new LabelGenerator({ enable3DPartsCache: false, enableLazyLabelBase3D: false, enableAdaptiveCurves: false });
+    const genAdaptiveCurves = new LabelGenerator({ enable3DPartsCache: false, enableLazyLabelBase3D: false, enableAdaptiveCurves: true });
+
+    // every iteration exports the same labels, so that both are compared on equal work
+    const exportAll = (generator: LabelGenerator) =>
+        SCREW_LABELS.forEach((label) => serializeTo3mf(generator.generate(label, fonts).parts));
+
+    const results = await bench.compare(
+        bench('fixed curves', () => { exportAll(genFixedCurves) }),
+        bench('adaptive curves', () => { exportAll(genAdaptiveCurves) }),
+        { iterations: EXPORT_ITERATIONS, warmupIterations: EXPORT_WARMUP_ITERATIONS, warmupTime: 0 }
+    );
+    expect(results.get('adaptive curves')).toBeFasterThan(results.get('fixed curves'));
+}, 60_000);
 
 // helpers
 const randomScrewLabel = () => SCREW_LABELS[Math.floor(Math.random() * SCREW_LABELS.length)];

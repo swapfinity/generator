@@ -75,8 +75,8 @@ export class LabelGenerator {
             }
 
             case "CUSTOMIZABLE_TEXT": {
-                const firstLinePresent = Boolean(labelDefinition.firstLine)
-                const secondLinePresent = Boolean(labelDefinition.secondLine)
+                const firstLinePresent = Boolean(labelDefinition.firstLine?.trim())
+                const secondLinePresent = Boolean(labelDefinition.secondLine?.trim())
 
                 const usableWidth = x_length - LABEL_PADDING * 2;
                 const usableHeight = y_length - LABEL_PADDING * 2;
@@ -201,7 +201,7 @@ export class LabelGenerator {
         boldFont: opentype.Font,
         notifications: GenerationNotifications
     ): LabelPart3D[] {
-        const withScrewTypeText = Boolean(labelDefinition.screwMainText)
+        const withScrewTypeText = Boolean(labelDefinition.screwMainText?.trim())
         const centerForIcon = this.getCenterForScrewTypeIcon(withScrewTypeText)
         const icon3D =
             this.getCachedOrGeneratePart(
@@ -273,7 +273,7 @@ export class LabelGenerator {
     }
 
     private createScrewDriveTextAndIcon(labelDefinition: ScrewLabelDefinition, boldFont: opentype.Font): LabelPart3D[] {
-        const withScrewDriveText = Boolean(labelDefinition.screwDriveText)
+        const withScrewDriveText = Boolean(labelDefinition.screwDriveText?.trim())
         const centerForIcon = this.getCenterForScrewDriveIcon(withScrewDriveText)
 
         const icon3D = this.getCachedOrGeneratePart(

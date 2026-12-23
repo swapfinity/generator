@@ -1,5 +1,6 @@
 // label-gen.bench.ts
-import { describe, bench, beforeAll } from 'vitest';
+import { test, expect, beforeAll } from 'vitest';
+import { readFile } from 'fs/promises';
 import { resolve } from 'path';
 import opentype from 'opentype.js';
 import { LabelGenerator } from './label-gen';
@@ -38,7 +39,10 @@ const CUSTOMIZABLE_TEXT_LABELS: LabelDefinition[] = [
 
 // benchmarks
 beforeAll(async () => {
-    const load = (name: string) => opentype.load(resolve('src/lib/assets', name));
+    const load = async (name: string) => {
+        const file = await readFile(resolve('src/lib/assets', name));
+        return opentype.parse(new Uint8Array(file).buffer);
+    };
     const [regular, bold, extraBold] = await Promise.all([
         load('Overpass-Regular.ttf'),
         load('Overpass-Bold.ttf'),
@@ -47,36 +51,48 @@ beforeAll(async () => {
     fonts = { regular, bold, extraBold };
 });
 
-describe('SCREW label generation', () => {
+test('SCREW label generation', async ({ bench }) => {
     const genNoOpts = new LabelGenerator({ enable3DPartsCache: false, enableLazyLabelBase3D: false });
     const genPartsCache = new LabelGenerator({ enable3DPartsCache: true, enableLazyLabelBase3D: false });
     const genLazyBaseOnly = new LabelGenerator({ enable3DPartsCache: false, enableLazyLabelBase3D: true });
     const genAllOpts = new LabelGenerator();
 
-    bench('no optimizations', () => { genNoOpts.generate(randomScrewLabel(), fonts) }, { iterations: SCREW_ITERATIONS });
-    bench('parts cache only', () => { genPartsCache.generate(randomScrewLabel(), fonts) }, { iterations: SCREW_ITERATIONS });
-    bench('cached base only', () => { genLazyBaseOnly.generate(randomScrewLabel(), fonts) }, { iterations: SCREW_ITERATIONS });
-    bench('all optimizations', () => { genAllOpts.generate(randomScrewLabel(), fonts) }, { iterations: SCREW_ITERATIONS });
+    const results = await bench.compare(
+        bench('no optimizations', () => { genNoOpts.generate(randomScrewLabel(), fonts) }),
+        bench('parts cache only', () => { genPartsCache.generate(randomScrewLabel(), fonts) }),
+        bench('cached base only', () => { genLazyBaseOnly.generate(randomScrewLabel(), fonts) }),
+        bench('all optimizations', () => { genAllOpts.generate(randomScrewLabel(), fonts) }),
+        { iterations: SCREW_ITERATIONS }
+    );
+    expect(results.get('all optimizations')).toBeFasterThan(results.get('no optimizations'));
 });
 
-describe('SCREW similar labels (cache stress)', () => {
+test('SCREW similar labels (cache stress)', async ({ bench }) => {
     const genNoCache = new LabelGenerator({ enable3DPartsCache: false, enableLazyLabelBase3D: false });
     const genPartsCache = new LabelGenerator({ enable3DPartsCache: true, enableLazyLabelBase3D: false });
 
-    bench('no cache', () => { genNoCache.generate(randomSimilarScrewLabel(), fonts) }, { iterations: SCREW_ITERATIONS });
-    bench('parts cache', () => { genPartsCache.generate(randomSimilarScrewLabel(), fonts) }, { iterations: SCREW_ITERATIONS });
+    const results = await bench.compare(
+        bench('no cache', () => { genNoCache.generate(randomSimilarScrewLabel(), fonts) }),
+        bench('parts cache', () => { genPartsCache.generate(randomSimilarScrewLabel(), fonts) }),
+        { iterations: SCREW_ITERATIONS }
+    );
+    expect(results.get('parts cache')).toBeFasterThan(results.get('no cache'));
 });
 
-describe('CUSTOMIZABLE_TEXT label generation', () => {
+test('CUSTOMIZABLE_TEXT label generation', async ({ bench }) => {
     const genNoOpts = new LabelGenerator({ enable3DPartsCache: false, enableLazyLabelBase3D: false });
     const genPartsCacheOnly = new LabelGenerator({ enable3DPartsCache: true, enableLazyLabelBase3D: false });
     const genLazyBaseOnly = new LabelGenerator({ enable3DPartsCache: false, enableLazyLabelBase3D: true });
     const genAllOpts = new LabelGenerator();
 
-    bench('no optimizations', () => { genNoOpts.generate(randomTextLabel(), fonts) }, { iterations: CUSTOMIZABLE_TEXT_ITERATIONS });
-    bench('parts cache only', () => { genPartsCacheOnly.generate(randomTextLabel(), fonts) }, { iterations: CUSTOMIZABLE_TEXT_ITERATIONS });
-    bench('cached base only', () => { genLazyBaseOnly.generate(randomTextLabel(), fonts) }, { iterations: CUSTOMIZABLE_TEXT_ITERATIONS });
-    bench('all optimizations', () => { genAllOpts.generate(randomTextLabel(), fonts) }, { iterations: CUSTOMIZABLE_TEXT_ITERATIONS });
+    const results = await bench.compare(
+        bench('no optimizations', () => { genNoOpts.generate(randomTextLabel(), fonts) }),
+        bench('parts cache only', () => { genPartsCacheOnly.generate(randomTextLabel(), fonts) }),
+        bench('cached base only', () => { genLazyBaseOnly.generate(randomTextLabel(), fonts) }),
+        bench('all optimizations', () => { genAllOpts.generate(randomTextLabel(), fonts) }),
+        { iterations: CUSTOMIZABLE_TEXT_ITERATIONS }
+    );
+    expect(results.get('all optimizations')).toBeFasterThan(results.get('no optimizations'));
 });
 
 // helpers

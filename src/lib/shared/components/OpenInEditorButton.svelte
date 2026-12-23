@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import type { LabelDefinition } from '$lib/input/schemas/general-schemas';
+	import type { LabelDefinition } from '#lib/input/schemas/general-schemas.ts';
 	import { FileBox } from 'lucide-svelte';
 	import { USER_INPUT_PARAM_NAME } from '../utils/url-util';
 	import { hover } from '../has-hover.svelte';
@@ -18,9 +18,8 @@
 		const encoded = btoa(JSON.stringify(labelDefinition));
 		action?.();
 		goto(`${baseEditorPath}?${USER_INPUT_PARAM_NAME}=${encoded}`, {
-			replaceState: true,
-			noScroll: true,
-			keepFocus: true
+			replace: true,
+			reset: false
 		});
 	};
 </script>

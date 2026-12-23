@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { GenerationNotifications } from '$lib/generation/general/notifications';
+	import { GenerationNotifications } from '#lib/generation/general/notifications.ts';
 	import type { TextInputDefinition } from '../input-types';
-	import InputHint from '$lib/input/inputs/InputHint.svelte';
+	import InputHint from '#lib/input/inputs/InputHint.svelte';
 	import type { LocalNotification } from '../local-notification-types';
 
 	interface TextInputProps {

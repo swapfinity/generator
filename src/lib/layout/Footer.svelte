@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { APP_VERSION } from '$lib/shared/version';
+	import { APP_VERSION } from '#lib/shared/version.ts';
 </script>
 
 <div class="footer-container">

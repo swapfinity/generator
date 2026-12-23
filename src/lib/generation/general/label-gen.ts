@@ -6,13 +6,13 @@ import { getScrewDriveIcon, ICON_CIRCLE_RADIUS } from '../screws/screw-drive-ico
 import type { Geom2, Geom3 } from '@jscad/modeling/src/geometries/types';
 import { getScrewTypeIcon } from '../screws/screw-type-icon-gen';
 import type { LabelDefinition } from '../../input/schemas/general-schemas';
-import type { ScrewLabelDefinition } from '$lib/input/schemas/screw-schema';
+import type { ScrewLabelDefinition } from '#lib/input/schemas/screw-schema.ts';
 import { calculateFontSizeFor } from './font-size-utils';
 import type { LabelPart3D, PartState } from '../types/label-part';
 import type { GenerationResult } from '../types/generation-result';
 import { GenerationNotifications } from './notifications';
-import { Cached } from '$lib/shared/utils/cached';
-import { LRUCache } from '$lib/shared/utils/lru-cache';
+import { Cached } from '#lib/shared/utils/cached.ts';
+import { LRUCache } from '#lib/shared/utils/lru-cache.ts';
 
 
 const x_length = 33.50

@@ -2,9 +2,9 @@
 	import { Package, PackageOpen, Trash, X } from 'lucide-svelte';
 	import { packageStore } from '../package.svelte';
 	import { fly } from 'svelte/transition';
-	import PackageExporter from '$lib/exporter/components/PackageExporter.svelte';
+	import PackageExporter from '#lib/exporter/components/PackageExporter.svelte';
 	import ClearPackageButton from './ClearPackageButton.svelte';
-	import OpenInEditorButton from '$lib/shared/components/OpenInEditorButton.svelte';
+	import OpenInEditorButton from '#lib/shared/components/OpenInEditorButton.svelte';
 
 	let isOpen = $state(false);
 

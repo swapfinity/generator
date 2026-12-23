@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { packageStore } from '$lib/input/package/package.svelte';
+	import { packageStore } from '#lib/input/package/package.svelte.ts';
 	import { Package, PackageCheck, PackagePlus } from 'lucide-svelte';
 	import type { TemplateSet } from '../types/template-types';
-	import OpenInEditorButton from '$lib/shared/components/OpenInEditorButton.svelte';
+	import OpenInEditorButton from '#lib/shared/components/OpenInEditorButton.svelte';
 
 	// props
 	interface Props {

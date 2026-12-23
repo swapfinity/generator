@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { GenerationNotification } from '$lib/generation/general/notifications';
+	import type { GenerationNotification } from '#lib/generation/general/notifications.ts';
 	import type { LocalNotification } from '../local-notification-types';
 
 	// props

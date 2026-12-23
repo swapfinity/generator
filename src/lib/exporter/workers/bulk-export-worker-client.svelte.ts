@@ -1,5 +1,5 @@
-import type { ExportFormat } from '$lib/exporter/util/export-formats';
-import type { LabelEntry } from '$lib/input/package/package.svelte';
+import type { ExportFormat } from '#lib/exporter/util/export-formats.ts';
+import type { LabelEntry } from '#lib/input/package/package.svelte.ts';
 import BulkExportWorker from './bulk-export-worker?worker';
 import type { BulkExportRequest, BulkExportResponse } from './bulk-export-worker';
 

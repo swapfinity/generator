@@ -1,5 +1,5 @@
-import { LABEL_SCHEMA_MAP } from '$lib/input/schemas/general-schemas';
-import { USER_INPUT_PARAM_NAME } from '$lib/shared/utils/url-util';
+import { LABEL_SCHEMA_MAP } from '#lib/input/schemas/general-schemas.ts';
+import { USER_INPUT_PARAM_NAME } from '#lib/shared/utils/url-util.ts';
 import { redirect } from '@sveltejs/kit';
 
 export const load = ({ url }) => {

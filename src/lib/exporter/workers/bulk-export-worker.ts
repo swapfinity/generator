@@ -1,8 +1,8 @@
 import { zipSync } from 'fflate';
-import { EXPORT_FORMATS, type ExportFormat } from '$lib/exporter/util/export-formats';
-import { loadAllFonts } from '$lib/generation/general/font-utils';
-import { globalGenerator } from '$lib/generation/util/global-generator-util';
-import type { LabelEntry } from '$lib/input/package/package.svelte';
+import { EXPORT_FORMATS, type ExportFormat } from '#lib/exporter/util/export-formats.ts';
+import { loadAllFonts } from '#lib/generation/general/font-utils.ts';
+import { globalGenerator } from '#lib/generation/util/global-generator-util.ts';
+import type { LabelEntry } from '#lib/input/package/package.svelte.ts';
 
 export type BulkExportRequest = { entries: LabelEntry[]; format: ExportFormat };
 export type BulkExportResponse = { zip: Uint8Array } | { error: string };

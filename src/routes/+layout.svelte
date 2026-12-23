@@ -1,8 +1,8 @@
 <script lang="ts">
-	import favicon from '$lib/assets/favicon.svg';
+	import favicon from '#lib/assets/favicon.svg';
 	import '../global.scss';
-	import Header from '$lib/layout/Header.svelte';
-	import Footer from '$lib/layout/Footer.svelte';
+	import Header from '#lib/layout/Header.svelte';
+	import Footer from '#lib/layout/Footer.svelte';
 
 	let { children } = $props();
 </script>

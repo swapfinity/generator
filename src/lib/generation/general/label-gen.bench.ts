@@ -4,7 +4,7 @@ import { resolve } from 'path';
 import opentype from 'opentype.js';
 import { LabelGenerator } from './label-gen';
 import type { Fonts } from './font-utils';
-import type { LabelDefinition } from '$lib/input/schemas/general-schemas';
+import type { LabelDefinition } from '#lib/input/schemas/general-schemas.ts';
 
 let fonts: Fonts;
 

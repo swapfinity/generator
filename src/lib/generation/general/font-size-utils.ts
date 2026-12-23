@@ -1,6 +1,6 @@
 import opentype from 'opentype.js';
 import { createPath } from './font-utils';
-import { floorTo } from '$lib/shared/utils/math-util';
+import { floorTo } from '#lib/shared/utils/math-util.ts';
 
 /**
  * Calculates the ideal, possible font size (height in mm) for the given parameters.

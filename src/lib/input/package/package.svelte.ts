@@ -1,5 +1,5 @@
-import { LABEL_SCHEMA_MAP, type LabelDefinition } from "$lib/input/schemas/general-schemas";
-import { parseTemplate } from "$lib/shared/utils/template-util";
+import { LABEL_SCHEMA_MAP, type LabelDefinition } from "#lib/input/schemas/general-schemas.ts";
+import { parseTemplate } from "#lib/shared/utils/template-util.ts";
 import { packageSchema } from "../schemas/package-schema";
 
 const LABEL_PACKAGE_KEY = "swapfinity-label-generator:package"

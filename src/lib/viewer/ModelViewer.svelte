@@ -5,10 +5,10 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { Focus } from 'lucide-svelte';
 	import type { Geom3 } from '@jscad/modeling/src/geometries/types';
-	import type { GenerationResult } from '$lib/generation/types/generation-result';
-	import type { LabelPart3D, PartState } from '$lib/generation/types/label-part';
-	import { PART_STATE_COLORS } from '$lib/generation/general/part-state-colors';
-	import { hover } from '$lib/shared/has-hover.svelte';
+	import type { GenerationResult } from '#lib/generation/types/generation-result.ts';
+	import type { LabelPart3D, PartState } from '#lib/generation/types/label-part.ts';
+	import { PART_STATE_COLORS } from '#lib/generation/general/part-state-colors.ts';
+	import { hover } from '#lib/shared/has-hover.svelte.ts';
 
 	// consts
 	const RESIZE_TIMEOUT_MS = 50;

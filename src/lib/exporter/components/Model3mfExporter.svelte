@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Download } from 'lucide-svelte';
 
-	import type { GenerationResult } from '$lib/generation/types/generation-result';
+	import type { GenerationResult } from '#lib/generation/types/generation-result.ts';
 	import { downloadBinaryAsFile } from '../util/download-util';
 	import { serializeTo3mf, THREE_MF_MIME_TYPE } from '../util/3mf-export-util';
 

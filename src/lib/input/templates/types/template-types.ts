@@ -1,4 +1,4 @@
-import type { LabelDefinition } from "$lib/input/schemas/general-schemas"
+import type { LabelDefinition } from "#lib/input/schemas/general-schemas.ts"
 
 export type Template = {
     displayName: string

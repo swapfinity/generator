@@ -3,7 +3,7 @@
 
 	import { downloadBinaryAsFile, ZIP_MIME_TYPE } from '../util/download-util';
 	import { DEFAULT_EXPORT_FORMAT, EXPORT_FORMATS, isExportFormat } from '../util/export-formats';
-	import { packageStore } from '$lib/input/package/package.svelte';
+	import { packageStore } from '#lib/input/package/package.svelte.ts';
 	import { runBulkExport } from '../workers/bulk-export-worker-client.svelte';
 
 	const FORMAT_KEY = 'swapfinity-label-generator:package-export-format';

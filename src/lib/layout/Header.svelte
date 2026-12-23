@@ -1,5 +1,5 @@
 <script>
-	import PackageDrawer from '$lib/input/package/components/PackageDrawer.svelte';
+	import PackageDrawer from '#lib/input/package/components/PackageDrawer.svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 </script>

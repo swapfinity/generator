@@ -1,4 +1,4 @@
-import { loadAllFonts, type Fonts } from '$lib/generation/general/font-utils';
+import { loadAllFonts, type Fonts } from '#lib/generation/general/font-utils.ts';
 
 let fonts = $state<Fonts | null>(null);
 

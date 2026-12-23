@@ -1,6 +1,6 @@
 <script lang="ts">
-	import TemplateList from '$lib/input/templates/components/TemplateList.svelte';
-	import { templateSets } from '$lib/input/templates/sets/templates';
+	import TemplateList from '#lib/input/templates/components/TemplateList.svelte';
+	import { templateSets } from '#lib/input/templates/sets/templates.ts';
 </script>
 
 <div class="layout">

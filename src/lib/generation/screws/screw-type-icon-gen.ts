@@ -1,7 +1,7 @@
 import type { Geom2 } from "@jscad/modeling/src/geometries/types"
 import * as jscad from '@jscad/modeling';
 import { flatArc } from "../general/geom-utils";
-import type { ScrewType } from "$lib/input/schemas/screw-schema";
+import type { ScrewType } from "#lib/input/schemas/screw-schema.ts";
 const { booleans, transforms, primitives, utils, expansions, hulls } = jscad;
 
 

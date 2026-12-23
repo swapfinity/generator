@@ -12,8 +12,8 @@
 	import CheckboxInput from './inputs/CheckboxInput.svelte';
 	import NumberInput from './inputs/NumberInput.svelte';
 	import type { RowDefinition, RowDefinitions } from './row-types';
-	import ShareButton from '$lib/shared/components/ShareButton.svelte';
-	import type { GenerationResult } from '$lib/generation/types/generation-result';
+	import ShareButton from '#lib/shared/components/ShareButton.svelte';
+	import type { GenerationResult } from '#lib/generation/types/generation-result.ts';
 	import TextInput from './inputs/TextInput.svelte';
 
 	// props
@@ -256,10 +256,6 @@
 		flex-wrap: wrap;
 		column-gap: 1rem;
 		align-items: flex-start;
-	}
-
-	.text-input {
-		min-width: 100px;
 	}
 
 	.collapsable-container {

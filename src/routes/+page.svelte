@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import Model3mfExporter from '$lib/exporter/components/Model3mfExporter.svelte';
-	import ModelStlExporter from '$lib/exporter/components/ModelStlExporter.svelte';
-	import { globalGenerator } from '$lib/generation/util/global-generator-util';
-	import AddToPackageButton from '$lib/input/package/components/AddToPackageButton.svelte';
-	import SchemaBasedUserInput from '$lib/input/SchemaBasedUserInput.svelte';
-	import { type LabelDefinition } from '$lib/input/schemas/general-schemas';
-	import { getFonts, loadFonts } from '$lib/shared/font-store.svelte';
-	import { safeParseFromBase64, USER_INPUT_PARAM_NAME } from '$lib/shared/utils/url-util';
-	import ModelViewer from '$lib/viewer/ModelViewer.svelte';
+	import Model3mfExporter from '#lib/exporter/components/Model3mfExporter.svelte';
+	import ModelStlExporter from '#lib/exporter/components/ModelStlExporter.svelte';
+	import { globalGenerator } from '#lib/generation/util/global-generator-util.ts';
+	import AddToPackageButton from '#lib/input/package/components/AddToPackageButton.svelte';
+	import SchemaBasedUserInput from '#lib/input/SchemaBasedUserInput.svelte';
+	import { type LabelDefinition } from '#lib/input/schemas/general-schemas.ts';
+	import { getFonts, loadFonts } from '#lib/shared/font-store.svelte.ts';
+	import { safeParseFromBase64, USER_INPUT_PARAM_NAME } from '#lib/shared/utils/url-util.ts';
+	import ModelViewer from '#lib/viewer/ModelViewer.svelte';
 	import { onMount } from 'svelte';
 
 	let loading = $state<boolean>(true);
@@ -36,9 +36,8 @@
 	const handleFormChange = (updatedUserInput: LabelDefinition) => {
 		const encoded = btoa(JSON.stringify(updatedUserInput));
 		goto(`?${USER_INPUT_PARAM_NAME}=${encoded}`, {
-			replaceState: true,
-			noScroll: true,
-			keepFocus: true
+			replace: true,
+			reset: false
 		});
 	};
 </script>

@@ -2,9 +2,9 @@ import opentype from 'opentype.js';
 // @ts-ignore
 import type { Geom2 } from '@jscad/modeling/src/geometries/geom2';
 
-import overpassRegularFontUrl from '$lib/assets/Overpass-Regular.ttf?url'
-import overpassBoldFontUrl from '$lib/assets/Overpass-Bold.ttf?url'
-import overpassExtraBoldFontUrl from '$lib/assets/Overpass-ExtraBold.ttf?url'
+import overpassRegularFontUrl from '#lib/assets/Overpass-Regular.ttf?url'
+import overpassBoldFontUrl from '#lib/assets/Overpass-Bold.ttf?url'
+import overpassExtraBoldFontUrl from '#lib/assets/Overpass-ExtraBold.ttf?url'
 
 import * as jscad from '@jscad/modeling';
 const { transforms, geometries } = jscad;

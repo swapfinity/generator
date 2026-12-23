@@ -138,8 +138,8 @@ const addCircle = (icon: Geom2) => {
 }
 
 const removeOutOfCircle = (geometry: Geom2) => {
-    const innerIconCircle = primitives.circle({ radius: ICON_CIRCLE_RADIUS - iconCircleWallStrength, segments: segments })
+    const circle = primitives.circle({ radius: ICON_CIRCLE_RADIUS - iconCircleWallStrength / 2, segments: segments })
 
-    return booleans.intersect(geometry, innerIconCircle)
+    return booleans.intersect(geometry, circle)
 
 }

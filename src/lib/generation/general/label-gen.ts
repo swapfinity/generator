@@ -75,8 +75,8 @@ export class LabelGenerator {
             }
 
             case "CUSTOMIZABLE_TEXT": {
-                const firstLinePresent = Boolean(labelDefinition.firstLine?.trim())
-                const secondLinePresent = Boolean(labelDefinition.secondLine?.trim())
+                const firstLinePresent = hasVisibleText(labelDefinition.firstLine)
+                const secondLinePresent = hasVisibleText(labelDefinition.secondLine)
 
                 const usableWidth = x_length - LABEL_PADDING * 2;
                 const usableHeight = y_length - LABEL_PADDING * 2;
@@ -201,7 +201,7 @@ export class LabelGenerator {
         boldFont: opentype.Font,
         notifications: GenerationNotifications
     ): LabelPart3D[] {
-        const withScrewTypeText = Boolean(labelDefinition.screwMainText?.trim())
+        const withScrewTypeText = hasVisibleText(labelDefinition.screwMainText)
         const centerForIcon = this.getCenterForScrewTypeIcon(withScrewTypeText)
         const icon3D =
             this.getCachedOrGeneratePart(
@@ -273,7 +273,7 @@ export class LabelGenerator {
     }
 
     private createScrewDriveTextAndIcon(labelDefinition: ScrewLabelDefinition, boldFont: opentype.Font): LabelPart3D[] {
-        const withScrewDriveText = Boolean(labelDefinition.screwDriveText?.trim())
+        const withScrewDriveText = hasVisibleText(labelDefinition.screwDriveText)
         const centerForIcon = this.getCenterForScrewDriveIcon(withScrewDriveText)
 
         const icon3D = this.getCachedOrGeneratePart(
@@ -366,6 +366,9 @@ export class LabelGenerator {
 // general helpers
 
 const TEXT_OVERSIZED_WARNING = 'Text too long, displaying at minimum if auto font size'
+
+// whether the text contains anything besides whitespace, invisible format characters like the zero width space and variation selectors
+const hasVisibleText = (text: string | undefined): boolean => Boolean(text?.replace(/[\s\p{Cf}\p{Variation_Selector}]/gu, ''))
 
 
 // custom text helpers

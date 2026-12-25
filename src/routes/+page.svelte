@@ -6,18 +6,17 @@
 	import { globalGenerator } from '#lib/generation/util/global-generator-util.ts';
 	import AddToPackageButton from '#lib/input/package/components/AddToPackageButton.svelte';
 	import SchemaBasedUserInput from '#lib/input/SchemaBasedUserInput.svelte';
-	import { type LabelDefinition } from '#lib/input/schemas/general-schemas.ts';
+	import { createDefaultLabel, type LabelDefinition } from '#lib/input/schemas/general-schemas.ts';
 	import { getFonts, loadFonts } from '#lib/shared/font-store.svelte.ts';
-	import { safeParseFromBase64, USER_INPUT_PARAM_NAME } from '#lib/shared/utils/url-util.ts';
+	import { decodeLabel, encodeLabel, USER_INPUT_PARAM_NAME } from '#lib/shared/utils/url-util.ts';
 	import ModelViewer from '#lib/viewer/ModelViewer.svelte';
 	import { onMount } from 'svelte';
 
 	let loading = $state<boolean>(true);
 
-	const userInput: LabelDefinition = $derived.by(() => {
-		const param = page.url.searchParams.get(USER_INPUT_PARAM_NAME);
-		return safeParseFromBase64<LabelDefinition>(param) ?? ({} as LabelDefinition);
-	});
+	const userInput: LabelDefinition = $derived(
+		decodeLabel(page.url.searchParams.get(USER_INPUT_PARAM_NAME)) ?? createDefaultLabel()
+	);
 
 	onMount(async () => {
 		await loadFonts();
@@ -34,8 +33,7 @@
 	});
 
 	const handleFormChange = (updatedUserInput: LabelDefinition) => {
-		const encoded = btoa(JSON.stringify(updatedUserInput));
-		goto(`?${USER_INPUT_PARAM_NAME}=${encoded}`, {
+		goto(`?${USER_INPUT_PARAM_NAME}=${encodeLabel(updatedUserInput)}`, {
 			replace: true,
 			reset: false
 		});

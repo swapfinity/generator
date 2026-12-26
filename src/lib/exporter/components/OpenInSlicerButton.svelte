@@ -42,14 +42,14 @@
 	};
 
 	const openInSlicer = async () => {
-		if (loading || !generationResult?.parts) {
+		if (loading || !generationResult?.parts3D) {
 			return;
 		}
 
 		loading = true;
 		failed = false;
 		try {
-			const data = serializeTo3mf(generationResult.parts, fileName);
+			const data = serializeTo3mf(generationResult.parts3D, fileName);
 			const file = new File([data as Uint8Array<ArrayBuffer>], `${fileName}.3mf`, {
 				type: THREE_MF_MIME_TYPE
 			});
@@ -65,7 +65,7 @@
 
 {#snippet icon()}<ExternalLink />{/snippet}
 {#snippet status()}
-	{#if !generationResult?.parts}
+	{#if !generationResult?.parts3D}
 		<span aria-busy="true"></span>
 	{:else if loading}
 		<span aria-busy="true">Uploading…</span>
@@ -80,7 +80,7 @@
 	onSelect={selectSlicer}
 	onClick={openInSlicer}
 	menuLabel="Choose slicer"
-	disabled={loading || !generationResult?.parts}
+	disabled={loading || !generationResult?.parts3D}
 	{icon}
-	contentOverride={!generationResult?.parts || loading || failed ? status : undefined}
+	contentOverride={!generationResult?.parts3D || loading || failed ? status : undefined}
 />

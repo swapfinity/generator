@@ -62,7 +62,7 @@
 			: geometry;
 	};
 
-	const geometryToRender = $derived(generationResult?.parts.map(toPreview) ?? null);
+	const geometryToRender = $derived(generationResult?.parts3D.map(toPreview) ?? null);
 
 	/**
 	 * Refresh the entities in the viewer on change.

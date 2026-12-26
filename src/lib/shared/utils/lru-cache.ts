@@ -35,6 +35,16 @@ export class LRUCache<K, V> {
         this.map.set(key, value);
     }
 
+    getOrCreate(key: K, create: () => V): V {
+        const cached = this.get(key);
+        if (cached !== undefined) {
+            return cached;
+        }
+        const value = create();
+        this.set(key, value);
+        return value;
+    }
+
     has(key: K) {
         return this.map.has(key);
     }

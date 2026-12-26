@@ -32,14 +32,18 @@
 		localStorage.setItem(LOCAL_STORAGE_FORMAT_KEY, value);
 	};
 
-	const download = () => {
-		if (!generationResult?.parts) {
+	const download = async () => {
+		if (!generationResult) {
 			return;
 		}
 
-		const { serialize, mimeType } = EXPORT_FORMATS[format];
-		const data = serialize(generationResult.parts, fileName);
-		downloadBinaryAsFile(data, `${fileName}.${format}`, mimeType);
+		const exportFormat = EXPORT_FORMATS[format];
+		const downloadName = `${fileName}.${format}`;
+		const data =
+			exportFormat.source === '2D'
+				? await exportFormat.serialize(generationResult.elements2D)
+				: exportFormat.serialize(generationResult.parts3D, fileName);
+		downloadBinaryAsFile(data, downloadName, exportFormat.mimeType);
 	};
 </script>
 
@@ -52,7 +56,7 @@
 	onSelect={selectFormat}
 	onClick={download}
 	menuLabel="Choose file format"
-	disabled={!generationResult?.parts}
+	disabled={!generationResult}
 	{icon}
-	contentOverride={generationResult?.parts ? undefined : generating}
+	contentOverride={generationResult ? undefined : generating}
 />

@@ -10,15 +10,17 @@ export type BulkExportResponse = { zip: Uint8Array } | { error: string };
 self.onmessage = async ({ data: { entries, format } }: MessageEvent<BulkExportRequest>) => {
 	try {
 		const fonts = await loadAllFonts();
+		const exportFormat = EXPORT_FORMATS[format];
 		const files: Record<string, Uint8Array> = {};
 
 		for (const { label, filename } of entries) {
-			const { parts } = globalGenerator.generate(label, fonts);
-			files[`${filename}.${format}`] = EXPORT_FORMATS[format].serialize(parts, filename);
+			files[`${filename}.${format}`] =
+				exportFormat.source === '2D'
+					? await exportFormat.serialize(globalGenerator.generateLayout(label, fonts).elements)
+					: exportFormat.serialize(globalGenerator.generate(label, fonts).parts3D, filename);
 		}
 
-		// 3mf files are already compressed, no extra compression required
-		const zip = zipSync(files, { level: format === '3mf' ? 0 : 6 });
+		const zip = zipSync(files, { level: exportFormat.compressed ? 0 : 6 });
 		self.postMessage({ zip } satisfies BulkExportResponse, {
 			transfer: [zip.buffer as ArrayBuffer]
 		});

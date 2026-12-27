@@ -8,7 +8,7 @@
 	import type { GenerationResult } from '#lib/generation/types/generation-result.ts';
 	import type { LabelPart3D, PartState } from '#lib/generation/types/label-part.ts';
 	import { PART_STATE_COLORS } from '#lib/generation/general/part-state-colors.ts';
-	import { hover } from '#lib/shared/has-hover.svelte.ts';
+	import { tooltip } from '#lib/shared/tooltip.svelte.ts';
 
 	// consts
 	const RESIZE_TIMEOUT_MS = 50;
@@ -262,7 +262,7 @@
 	{#if generationResult?.timeSpent != null}
 		<div
 			class="time-spent-display"
-			data-tooltip={hover.present ? 'Time spent for generation' : undefined}
+			{@attach tooltip(() => ({ text: 'Time spent for generation' }))}
 		>
 			{generationResult.timeSpent < 1 ? '<1' : Number(generationResult.timeSpent.toFixed(1))} ms
 		</div>
@@ -302,8 +302,5 @@
 		padding: 0.25rem 0.75rem;
 		font-size: 0.75rem;
 		color: var(--pico-muted-color);
-		&[data-tooltip] {
-			border-bottom: none;
-		}
 	}
 </style>

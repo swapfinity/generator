@@ -4,7 +4,7 @@
 	import type { LabelDefinition } from '#lib/input/schemas/general-schemas.ts';
 	import { FileBox } from 'lucide-svelte';
 	import { encodeLabel, USER_INPUT_PARAM_NAME } from '../utils/url-util';
-	import { hover } from '../has-hover.svelte';
+	import { tooltip } from '../tooltip.svelte';
 
 	// props
 	interface Props {
@@ -26,7 +26,7 @@
 <button
 	class="icon-button"
 	onclick={() => openInEditor(label)}
-	data-tooltip={hover.present ? 'Open in Editor' : undefined}
+	{@attach tooltip(() => ({ text: 'Open in Editor' }))}
 >
 	<FileBox />
 </button>

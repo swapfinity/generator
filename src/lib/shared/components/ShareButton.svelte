@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Link, Check } from 'lucide-svelte';
-	import { hover } from '../has-hover.svelte';
+	import { tooltip } from '../tooltip.svelte';
 
 	let copied = $state(false);
 	let button = $state<HTMLButtonElement | null>(null);
@@ -22,7 +22,7 @@
 <button
 	class="icon-button"
 	onclick={share}
-	data-tooltip={copied ? 'Copied!' : hover.present ? 'Copy shareable link' : undefined}
+	{@attach tooltip(() => ({ text: copied ? 'Copied!' : 'Copy shareable link', open: copied }))}
 	bind:this={button}
 >
 	<span class={{ copied }}>

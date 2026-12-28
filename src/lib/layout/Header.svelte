@@ -54,6 +54,21 @@
 		padding: 0.25rem 0;
 	}
 
+	@media (max-width: 576px) {
+		.header-container {
+			flex-wrap: wrap;
+		}
+
+		.left-header-container {
+			display: contents;
+		}
+
+		.logo {
+			flex-basis: 100%;
+			font-size: 1.5rem;
+		}
+	}
+
 	.nav-element[aria-current] {
 		text-decoration: underline;
 		color: var(--pico-primary);

@@ -25,5 +25,10 @@
 		height: 100dvh;
 		padding: calc(var(--pico-spacing) / 2) var(--pico-spacing);
 		grid-template-rows: auto 1fr auto;
+
+		@media (max-width: 1024px) {
+			height: auto;
+			min-height: 100dvh;
+		}
 	}
 </style>

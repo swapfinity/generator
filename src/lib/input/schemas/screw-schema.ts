@@ -21,7 +21,7 @@ const screwDrive = z
     })
 
 const screwType = z
-    .enum(["FLAT_HEAD", "ROUND_HEAD", "PAN_HEAD"])
+    .enum(["FLAT_HEAD", "ROUND_HEAD", "PAN_HEAD", "SOCKET_HEAD"])
     .default("PAN_HEAD")
     .describe("The type of the screw.")
     .meta({
@@ -32,6 +32,7 @@ const screwType = z
             FLAT_HEAD: "Flat Head",
             ROUND_HEAD: "Round Head",
             PAN_HEAD: "Pan Head",
+            SOCKET_HEAD: "Socket Head",
         }
     })
 

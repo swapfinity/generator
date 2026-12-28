@@ -256,6 +256,10 @@
 		flex-wrap: wrap;
 		column-gap: 1rem;
 		align-items: flex-start;
+
+		@media (max-width: 576px) {
+			display: block;
+		}
 	}
 
 	.collapsable-container {

@@ -51,6 +51,10 @@
 		justify-content: space-between;
 		align-items: center;
 		border-top: var(--pico-border-width) solid var(--pico-muted-border-color);
+
+		@media (max-width: 576px) {
+			gap: var(--pico-spacing);
+		}
 	}
 
 	.link-container {
@@ -61,6 +65,12 @@
 		padding: 0.5rem 0;
 
 		gap: 0 var(--pico-spacing);
+
+		@media (max-width: 576px) {
+			flex-direction: column;
+			margin-right: 0;
+			margin-left: 0;
+		}
 
 		a,
 		span {

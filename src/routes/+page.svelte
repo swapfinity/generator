@@ -91,15 +91,21 @@
 	@media (max-width: 1024px) {
 		.layout {
 			flex-direction: column;
+			height: auto;
 		}
 		.viewer {
 			order: 1;
 			height: 250px;
 			flex: none;
+			position: sticky;
+			top: 0;
+			z-index: 1;
+			background: var(--pico-background-color);
 		}
 		.sidebar {
 			order: 2;
 			margin-right: 0;
+			overflow-y: visible;
 		}
 	}
 

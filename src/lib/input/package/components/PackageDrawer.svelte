@@ -17,7 +17,7 @@
 	};
 </script>
 
-<button class="icon-button" onclick={toggleDrawer}>
+<button class="icon-button package-button" onclick={toggleDrawer}>
 	{#if packageStore.isFull}
 		<Package />
 	{:else}
@@ -68,10 +68,14 @@
 {/if}
 
 <style lang="scss">
+	.package-button {
+		position: relative;
+	}
+
 	.badge {
 		position: absolute;
-		top: 0.7rem;
-		right: 0.8rem;
+		top: -0.25rem;
+		right: -0.25rem;
 		background: var(--pico-primary);
 		color: white;
 		border-radius: 50%;

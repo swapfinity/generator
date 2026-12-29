@@ -3,7 +3,7 @@ import type { Geom2 } from '@jscad/modeling/src/geometries/types';
 
 export const PNG_MIME_TYPE = 'image/png';
 
-const PNG_WIDTH = 960;
+const DEFAULT_PNG_WIDTH = 960;
 
 export type PngShape = {
     shape: Geom2;
@@ -15,18 +15,23 @@ export type PngShape = {
  * Generates a black and white png of the given shapes.
  * @param shapes
  * @param area size of the drawn area in mm, centered to the origin
+ * @param pngWidth width of the png in pixels, the height follows from the area
  */
-export const serializeToPng = async (shapes: PngShape[], area: { width: number; height: number }): Promise<Uint8Array> => {
-    const pngHeight = Math.round(PNG_WIDTH * area.height / area.width);
-    const canvas = new OffscreenCanvas(PNG_WIDTH, pngHeight);
+export const serializeToPng = async (
+    shapes: PngShape[],
+    area: { width: number; height: number },
+    pngWidth = DEFAULT_PNG_WIDTH
+): Promise<Uint8Array> => {
+    const pngHeight = Math.round(pngWidth * area.height / area.width);
+    const canvas = new OffscreenCanvas(pngWidth, pngHeight);
     const context = canvas.getContext('2d')!;
 
     context.fillStyle = 'white';
-    context.fillRect(0, 0, PNG_WIDTH, pngHeight);
+    context.fillRect(0, 0, pngWidth, pngHeight);
 
     // draw in mm: origin in the center, y pointing up
-    context.translate(PNG_WIDTH / 2, pngHeight / 2);
-    context.scale(PNG_WIDTH / area.width, -pngHeight / area.height);
+    context.translate(pngWidth / 2, pngHeight / 2);
+    context.scale(pngWidth / area.width, -pngHeight / area.height);
     context.fillStyle = 'black';
 
     for (const { position: [x, y], shape } of shapes) {

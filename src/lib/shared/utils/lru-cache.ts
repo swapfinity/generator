@@ -1,7 +1,14 @@
 export class LRUCache<K, V> {
     private map = new Map<K, V>();
 
-    constructor(private maxSize = 100) {
+    /**
+     * @param maxSize number of entries, the least recently used entry is removed when a new one does not fit
+     * @param onEvict called with each entry that is removed because the cache is full
+     */
+    constructor(
+        private maxSize = 100,
+        private onEvict?: (key: K, value: V) => void
+    ) {
         if (maxSize <= 0) {
             throw new Error("maxSize must be > 0");
         }
@@ -29,7 +36,9 @@ export class LRUCache<K, V> {
             if (oldestKey === undefined) {
                 throw new Error("LRUCache illegal state: oldestKey is undefined");
             }
+            const oldestValue = this.map.get(oldestKey)!;
             this.map.delete(oldestKey);
+            this.onEvict?.(oldestKey, oldestValue);
         }
 
         this.map.set(key, value);
@@ -47,6 +56,10 @@ export class LRUCache<K, V> {
 
     has(key: K) {
         return this.map.has(key);
+    }
+
+    delete(key: K) {
+        this.map.delete(key);
     }
 
     clear() {

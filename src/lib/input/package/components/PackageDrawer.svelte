@@ -5,8 +5,28 @@
 	import PackageExporter from '#lib/exporter/components/PackageExporter.svelte';
 	import ClearPackageButton from './ClearPackageButton.svelte';
 	import OpenInEditorButton from '#lib/shared/components/OpenInEditorButton.svelte';
+	import {
+		createVisibilityObserver,
+		type VisibilityObserver
+	} from '#lib/shared/utils/visibility-observer.ts';
+	import LabelThumbnail from './LabelThumbnail.svelte';
 
 	let isOpen = $state(false);
+	let drawerContent = $state<HTMLElement>();
+	let visibilityObserver = $state<VisibilityObserver | null>(null);
+
+	// thumbnails are drawn when their row scrolls into view of the list
+	$effect(() => {
+		if (!drawerContent) {
+			return;
+		}
+		const observer = createVisibilityObserver(drawerContent);
+		visibilityObserver = observer;
+		return () => {
+			observer.disconnect();
+			visibilityObserver = null;
+		};
+	});
 
 	const toggleDrawer = () => {
 		isOpen = !isOpen;
@@ -31,27 +51,31 @@
 
 {#if isOpen}
 	<button class="backdrop" onclick={closeDrawer} aria-label="Close package drawer"></button>
-	<div class="drawer" in:fly={{ x: 640, duration: 250 }} out:fly={{ x: 640, duration: 250 }}>
+	<div class="drawer" in:fly={{ x: 480, duration: 250 }} out:fly={{ x: 480, duration: 250 }}>
 		<div class="drawer-upper">
 			<div class="drawer-header">
 				<h2>Package</h2>
 				<button class="icon-button" onclick={closeDrawer}><X /></button>
 			</div>
-			<div class="drawer-content">
+			<div class="drawer-content" bind:this={drawerContent}>
 				{#if packageStore.isEmpty}
 					<div class="empty-state">No labels added yet.</div>
 				{:else}
 					<table class="package-table">
 						<tbody>
-							{#each packageStore.entries as { label, filename }, i}
+							{#each packageStore.entries as { label, filename }, i (filename)}
 								<tr>
 									<td><strong>{i + 1}</strong></td>
-									<td>{filename}</td>
-									<td class="action-container">
-										<OpenInEditorButton {label} action={closeDrawer} />
-										<button class="icon-button" onclick={() => packageStore.remove(i)}>
-											<Trash />
-										</button>
+									<td>
+										<LabelThumbnail {label} name={filename} {visibilityObserver} />
+									</td>
+									<td>
+										<div class="action-container">
+											<OpenInEditorButton {label} action={closeDrawer} />
+											<button class="icon-button" onclick={() => packageStore.remove(i)}>
+												<Trash />
+											</button>
+										</div>
 									</td>
 								</tr>
 							{/each}
@@ -103,7 +127,7 @@
 		top: 0;
 		right: 0;
 		height: 100%;
-		width: min(768px, 100vw);
+		width: min(480px, 100vw);
 		background: var(--pico-background-color);
 		z-index: 11;
 		display: flex;
@@ -134,11 +158,8 @@
 	.drawer-footer {
 		margin-top: calc(var(--pico-spacing) * 2);
 		display: flex;
+		flex-direction: column;
 		gap: var(--pico-spacing);
-
-		@media (max-width: 768px) {
-			flex-direction: column;
-		}
 	}
 
 	.package-exporter {
@@ -159,26 +180,18 @@
 			width: 2rem;
 		}
 
-		@media (max-width: 768px) {
-			td:first-child {
-				display: none;
-			}
-		}
-
 		td:nth-child(2) {
 			width: 100%;
 		}
 
 		td:last-child {
-			width: fit-content;
-			text-align: right;
+			width: 1%;
 		}
 	}
 
 	.action-container {
 		display: flex;
 		align-items: center;
-		margin-right: calc(var(--pico-spacing) / 2);
 	}
 
 	.empty-state {
